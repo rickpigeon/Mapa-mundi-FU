@@ -1,24 +1,11 @@
-/**
- * Mapa-mundi-FU: the paint layer (a canvas the size of the map). Strokes are stored as data and replayed,
- * so the painting is resolution independent and every client draws the same thing.
- *
- * Stroke: { t: "b" brush | "x" texture | "e" eraser, c: colour, w: width (map units), o: opacity 0-1,
- *           s: softness 0-1, m: "a" anywhere | "l" land only | "s" sea only, x: texture key, p: points }
- * Points are encoded with geometry.encodePoints(pts, 2) (half-unit precision).
- */
 import { MAP_H, MAP_W, color as asColor, rng, shade } from "./constants.mjs";
 import { decodePoints } from "./geometry.mjs";
 
 export const POINT_SCALE = 2;
 const TILE = 64;
 
-/* ---------------------------------------------------------------------------------------------- */
-/* Texture tiles                                                                                    */
-/* ---------------------------------------------------------------------------------------------- */
-
 const tileCache = new Map();
 
-/** Draw `fn(ctx, dx, dy)` 9 times so marks crossing the tile edge wrap around seamlessly. */
 function wrapped(ctx, fn) {
   for ( const dx of [-TILE, 0, TILE] ) for ( const dy of [-TILE, 0, TILE] ) fn(dx, dy);
 }
@@ -172,15 +159,7 @@ function tileFor(key, hex) {
   return canvas;
 }
 
-/* ---------------------------------------------------------------------------------------------- */
-/* The layer                                                                                        */
-/* ---------------------------------------------------------------------------------------------- */
-
 export class PaintLayer {
-  /**
-   * @param {HTMLCanvasElement} canvas  the committed painting
-   * @param {HTMLCanvasElement} live    the stroke being drawn (shown above, merged on release)
-   */
   constructor(canvas, live, res = 1.5) {
     this.canvas = canvas;
     this.live = live;
@@ -201,7 +180,6 @@ export class PaintLayer {
     this.redraw();
   }
 
-  /** `landD`: SVG path data of all land (evenodd). Null for bases without land (blank sea, image). */
   setLand(landD) {
     try {
       this.landPath = landD ? new Path2D(landD) : null;
@@ -212,7 +190,6 @@ export class PaintLayer {
     this.redraw();
   }
 
-  /** Replace the strokes; when the old list is a prefix of the new one only the new strokes are drawn. */
   setStrokes(strokes) {
     const list = Array.isArray(strokes) ? strokes : [];
     const old = this.strokes;
@@ -230,7 +207,6 @@ export class PaintLayer {
     this.drawMany(ctx, this.strokes ?? []);
   }
 
-  /** A consolidated painting (image file) drawn under the strokes. Resolves when it is on screen. */
   setImage(src) {
     const path = String(src ?? "");
     if ( path === this.imageSrc ) return Promise.resolve();
@@ -257,13 +233,11 @@ export class PaintLayer {
     });
   }
 
-  /** Clip to land or sea. Clipping by the whole coastline is costly, so it is done once per run of strokes. */
   applyClip(ctx, mode) {
     if ( mode === "l" && this.landPath ) ctx.clip(this.landPath, "evenodd");
     else if ( mode === "s" && this.seaPath ) ctx.clip(this.seaPath, "evenodd");
   }
 
-  /** Draw many stored strokes, grouping consecutive strokes that share a clip mode. */
   drawMany(ctx, list) {
     let i = 0;
     while ( i < list.length ) {
@@ -279,7 +253,6 @@ export class PaintLayer {
     }
   }
 
-  /** Draw one stroke (stored, or the live one with `pts` already decoded), with its own clip. */
   drawStroke(ctx, stroke, pts = null) {
     ctx.save();
     ctx.setTransform(this.res, 0, 0, this.res, 0, 0);
@@ -288,10 +261,6 @@ export class PaintLayer {
     ctx.restore();
   }
 
-  /**
-   * The stroke itself (transform and clip already set). Soft brushes are drawn as a few concentric passes
-   * of decreasing width whose opacities add up to the stroke's opacity: a soft edge without blur filters.
-   */
   strokeBody(ctx, stroke, pts = null) {
     const points = pts ?? decodePoints(stroke.p, POINT_SCALE);
     if ( !points.length ) return;
@@ -321,7 +290,6 @@ export class PaintLayer {
     ctx.lineJoin = "round";
     ctx.strokeStyle = paint;
     ctx.fillStyle = paint;
-    /* each pass stays translucent (even at 100% opacity) so the edge is always soft */
     const passes = soft > 0 ? Math.round(5 + soft * 7) : 1;
     const alpha = passes === 1 ? opacity : Math.min(0.32, 1 - Math.pow(1 - Math.min(opacity, 0.97), 1 / passes));
     for ( let k = 0; k < passes; k++ ) {
@@ -339,7 +307,6 @@ export class PaintLayer {
     }
   }
 
-  /** Show the stroke in progress on the live canvas (erasers draw straight on the painting). */
   drawLive(stroke, pts) {
     if ( stroke.t === "e" ) {
       const ctx = this.canvas.getContext("2d");
@@ -353,7 +320,6 @@ export class PaintLayer {
     this.drawStroke(ctx, stroke, pts);
   }
 
-  /** Keep a finished stroke: brushes move from the live canvas to the painting; erasers are already there. */
   commit(stroke) {
     if ( stroke.t !== "e" ) this.drawStroke(this.canvas.getContext("2d"), stroke);
     this.strokes.push(stroke);
@@ -367,7 +333,6 @@ export class PaintLayer {
   }
 }
 
-/** A small preview of a texture brush for the tool panel (data URL). */
 export function texturePreview(key, hex) {
   try {
     return tileFor(key, asColor(hex, "#4f7d45")).toDataURL();

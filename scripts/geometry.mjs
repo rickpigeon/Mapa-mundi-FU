@@ -1,8 +1,3 @@
-/**
- * Mapa-mundi-FU: pure geometry (no Foundry, no DOM). Loops are arrays of [x, y] in map units.
- */
-
-/** "x y dx dy dx dy ..." -> [[x, y], ...] */
 export function decodeLoop(text) {
   const n = String(text ?? "").trim().split(/\s+/).map(Number);
   const pts = [];
@@ -17,7 +12,6 @@ export function decodeLoop(text) {
   return pts;
 }
 
-/** [[x, y], ...] -> "x y dx dy ..." with `scale` decimals folded into integers (scale 2 = half units). */
 export function encodePoints(pts, scale = 1) {
   const out = [];
   let px = 0, py = 0;
@@ -68,10 +62,6 @@ export function pointInPolygon(x, y, pts) {
 
 const inBox = (b, x, y) => x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY;
 
-/**
- * Group loops into landmasses: a loop inside an odd number of other loops is a hole (lake) of its
- * smallest container; anything else is land. Returns [{ id, outer, holes, box, area }], largest first.
- */
 export function buildLandmasses(loops, prefix = "L") {
   const items = loops.map((pts, index) => ({ index, pts, box: bbox(pts), area: Math.abs(polygonArea(pts)) }))
     .filter(l => l.pts.length >= 3);
@@ -100,14 +90,12 @@ export function buildLandmasses(loops, prefix = "L") {
   return lands.sort((a, b) => b.area - a.area);
 }
 
-/** Is the point on this landmass (inside the outer loop and not in a lake)? */
 export function pointInLand(land, x, y) {
   if ( !inBox(land.box, x, y) || !pointInPolygon(x, y, land.outer) ) return false;
   return !land.holes.some(h => pointInPolygon(x, y, h));
 }
 
 export function landAt(lands, x, y) {
-  /* smallest first, so an island in a lake wins over the continent around the lake */
   let found = null;
   for ( const land of lands ) if ( pointInLand(land, x, y) && (!found || land.area < found.area) ) found = land;
   return found;
@@ -115,10 +103,6 @@ export function landAt(lands, x, y) {
 
 const f1 = v => Math.round(v * 10) / 10;
 
-/**
- * Catmull-Rom spline through the points as SVG cubic Bézier segments.
- * `closed` joins the end to the start. `tension` 0 = straight lines, 1 = round.
- */
 export function smoothPath(pts, closed = true, tension = 0.5) {
   const n = pts.length;
   if ( n === 0 ) return "";
@@ -142,7 +126,6 @@ export function landPath(land, tension = 0.5) {
   return [land.outer, ...land.holes].map(p => smoothPath(p, true, tension)).join("");
 }
 
-/** Douglas-Peucker for open polylines. */
 export function simplify(pts, eps) {
   if ( pts.length < 3 ) return pts.slice();
   const keep = new Uint8Array(pts.length);
@@ -174,7 +157,6 @@ export function polylineLength(pts) {
   return s;
 }
 
-/** Points every `step` units along a polyline (for sampling regions under a ruler). */
 export function samplePolyline(pts, step) {
   const out = [];
   if ( !pts.length ) return out;
@@ -188,7 +170,6 @@ export function samplePolyline(pts, step) {
   return out;
 }
 
-/** Distance from a point to a segment. */
 export function distToSegment(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay;
   const l2 = dx * dx + dy * dy;
@@ -205,7 +186,6 @@ export function distToPolyline(px, py, pts, closed = false) {
   return best;
 }
 
-/** Flat [x, y, x, y] <-> [[x, y]] for stored routes and regions. */
 export const pairs = flat => {
   const out = [];
   for ( let i = 0; i + 1 < flat.length; i += 2 ) out.push([flat[i], flat[i + 1]]);

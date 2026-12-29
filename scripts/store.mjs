@@ -1,11 +1,3 @@
-/**
- * Mapa-mundi-FU: storage. Everything lives in world settings, which every player can read and only the
- * GM can write (Foundry's SETTINGS_MODIFY permission), so the map is "view for all, edit for the GM".
- *
- *   mapa     the map: base, style, landmass colours and the objects (stamps, names, effects, routes, regions)
- *   pintura  the painting strokes (kept apart because it grows the most)
- *   ficha    the World Sheet (page 1 of the sheets: shape, magic, history, mysteries, threats, nations)
- */
 import { CELL, MAP_H, MAP_W, MODULE_ID, bool, clamp, color, num, str, uid } from "./constants.mjs";
 import {
   AREA_FX, ELEMENTS, LABEL_FX, REGION_BORDERS, REGION_PATTERNS, ROUTE_STYLES, STAMPS, STAMP_FX, THEMES, THREATS, TEXTURES
@@ -34,10 +26,6 @@ export function setting(key, fallback = null) {
 }
 
 const clone = value => (globalThis.foundry?.utils?.deepClone ? foundry.utils.deepClone(value) : structuredClone(value));
-
-/* ---------------------------------------------------------------------------------------------- */
-/* Normalization: anything stored (or typed in a macro) is coerced into a safe shape.              */
-/* ---------------------------------------------------------------------------------------------- */
 
 const pick = (value, table, fallback) => (Object.prototype.hasOwnProperty.call(table, value) ? value : fallback);
 const coord = (v, fallback, max) => Math.round(num(v, fallback, -200, max + 200) * 10) / 10;
@@ -185,7 +173,6 @@ export function normalizePaint(value) {
   return { rev: num(v.rev, 0, 0), image: str(v.image, "", 500), strokes };
 }
 
-/** Rough size of the stored painting in bytes (what goes through the socket on every save). */
 export const paintSize = paint => JSON.stringify(paint ?? {}).length;
 
 export const SHEET_FIELDS = {
@@ -214,10 +201,6 @@ export function normalizeSheet(value) {
   }));
   return { name: str(v.name, "", 120), fields, hidden, nations };
 }
-
-/* ---------------------------------------------------------------------------------------------- */
-/* Settings                                                                                         */
-/* ---------------------------------------------------------------------------------------------- */
 
 export function registerSettings() {
   const world = (key, def) => game.settings.register(MODULE_ID, key, { scope: "world", config: false, type: Object, default: def });
@@ -249,7 +232,6 @@ export const getMap = () => normalizeMap(clone(setting("mapa", {}) ?? {}));
 export const getPaint = () => normalizePaint(clone(setting("pintura", {}) ?? {}));
 export const getSheet = () => normalizeSheet(clone(setting("ficha", {}) ?? {}));
 
-/* Writes are throttled: many small edits (dragging, sliders) become one save. */
 const pending = new Map();
 function throttled(key, value, wait) {
   const entry = pending.get(key) ?? { timer: null, value: null, resolvers: [] };
@@ -290,5 +272,4 @@ export function saveSheet(sheet, wait = 500) {
   return throttled("ficha", sheet, wait);
 }
 
-/** Travel cells to map units. */
 export const dayLength = map => CELL * (map?.style?.dayCells ?? 1);

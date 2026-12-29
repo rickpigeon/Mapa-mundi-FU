@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Ícones novos na barra, nas ferramentas e na ficha do mundo, num conjunto só. *Mapa inteiro* e *Ocupar a tela toda* agora têm ícones diferentes.
+- A lista de lugares funciona pelo teclado (Tab, Enter e Espaço).
+- O painel não perde o foco quando o mapa muda.
+- Na ficha do mundo, a cor de cada nação aparece numa amostra ao lado do nome.
+- Textos pequenos maiores e foco do teclado sempre visível.
+
 ## 1.1.0 (2026-11-12)
 
 - **Carimbos Wonderdraft:** nova categoria com as 143 imagens dos *World Map Assets* (sem borda) de 2-Minute Tabletop (CC BY-NC 4.0), em 7 grupos: montanhas, cordilheiras, colinas e vulcões, florestas e árvores, povoados, navios e carroça, ícones/faixas/rosa.

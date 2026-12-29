@@ -1,13 +1,3 @@
-/**
- * Mapa-mundi-FU: the map view (framework-free DOM). It draws a map (normalizeMap shape) inside a stage
- * with pan and zoom, and knows nothing about tools or saving: the window (map-app.mjs) drives it.
- *
- * Layers, bottom to top, all inside .mmfu-world (2400 x 1600 map units, CSS-transformed):
- *   paper (sea colour, texture)  >  under SVG (own image base)  >  land canvas (coast ripples, cliffs, land fills,
- *   inner shading, coast glow: drawn once, so zooming does not redraw them)
- *   >  paint canvas + live canvas  >  grain  >  base SVG (coastline, grid, rhumb lines, frame, header, scale, compass)
- *   >  vector SVG (regions, routes)  >  deco (waves, clouds)  >  fx  >  objects (stamps, names)  >  ui SVG (selection, ruler, pings)
- */
 import { CELL, MAP_H, MAP_W, escapeHTML, hashSeed, rng, shade } from "./constants.mjs";
 import { AREA_FX, ELEMENTS, ROUTE_STYLES, STAMPS, THEMES, THREATS, stampBox, stampNameSize } from "./catalog.mjs";
 import { buildLandmasses, centroid, decodeLoop, landAt, landPath, pairs, polygonArea, smoothPath } from "./geometry.mjs";
@@ -21,14 +11,9 @@ const MIN_SCALE = 0.08, MAX_SCALE = 6;
 const f1 = v => Math.round(v * 10) / 10;
 const polyArea = pts => Math.abs(polygonArea(pts));
 const attr = v => escapeHTML(v);
-/* inline text attributes (the PNG export cannot see the stylesheet) */
 const HDR_L = `font-family="Signika, 'Trebuchet MS', sans-serif" font-size="24" font-weight="700" letter-spacing="1"`;
 const HDR_V = `font-family="Signika, 'Trebuchet MS', sans-serif" font-size="26" font-weight="400"`;
 const NAME_STYLE = "font-family:Signika, 'Trebuchet MS', sans-serif;font-weight:700;letter-spacing:2px;paint-order:stroke;stroke-linejoin:round;";
-
-/* ---------------------------------------------------------------------------------------------- */
-/* Base geometry (cached per base)                                                                  */
-/* ---------------------------------------------------------------------------------------------- */
 
 const geometryCache = new Map();
 
@@ -39,7 +24,6 @@ export function baseGeometry(map) {
   let loops = [];
   if ( b.kind === "folha1" || b.kind === "folha2" ) loops = SHEET_MAPS[b.kind].map(decodeLoop);
   else if ( b.kind === "gerado" ) loops = generateLoops({ seed: b.seed, ...b.gen });
-  /* land ids differ per base so colours given on one base do not leak onto another */
   const lands = buildLandmasses(loops, b.kind === "gerado" ? `G${b.seed.toString(36)}_` : b.kind === "folha1" ? "B" : "L");
   for ( const land of lands ) land.d = landPath(land, map.style.landTension);
   const geo = { key, lands, allD: lands.map(l => l.d).join("") };
@@ -52,10 +36,6 @@ export function themeOf(map) {
   const t = THEMES[map.style.theme] ?? THEMES.folha;
   return { ...t, sea: map.style.sea ?? t.sea, land: map.style.land ?? t.land, coast: map.style.coast ?? t.coast };
 }
-
-/* ---------------------------------------------------------------------------------------------- */
-/* Texture tiles for the paper                                                                      */
-/* ---------------------------------------------------------------------------------------------- */
 
 const textureCache = new Map();
 export function textureURL(kind) {
@@ -117,10 +97,6 @@ export function textureURL(kind) {
   return url;
 }
 
-/* ---------------------------------------------------------------------------------------------- */
-/* Text measuring for curved names                                                                  */
-/* ---------------------------------------------------------------------------------------------- */
-
 let measureCtx = null;
 function measureChars(text, font) {
   measureCtx ??= document.createElement("canvas").getContext("2d");
@@ -137,7 +113,6 @@ export function labelText(o) {
   return o.caps ? t.toLocaleUpperCase("pt-BR") : t;
 }
 
-/** Letter positions of a name: [{ ch, x, y, rot }] relative to the name's centre, plus the box size. */
 export function layoutLabel(o) {
   const text = labelText(o);
   const chars = [...text];
@@ -165,7 +140,6 @@ export function layoutLabel(o) {
     out.push({ ch, x, y, rot, w });
     cursor += w + gap;
   });
-  /* centre vertically on the arc */
   const shift = (minY + maxY) / 2;
   for ( const l of out ) l.y -= shift;
   return { letters: out, width: Math.max(total, o.size * 0.5), height: o.size * 1.25 + (maxY - minY) };
@@ -180,10 +154,6 @@ function outlineShadow(color, w) {
 
 const GRADIENT_FX = new Set(["dourado", "arcoiris", "fogo", "gelo"]);
 const GLOW_FX = new Set(["brilho", "fogo", "gelo", "eletrico", "sombra", "runas", "arcano", "cintilar", "dourado"]);
-
-/* ---------------------------------------------------------------------------------------------- */
-/* The view                                                                                         */
-/* ---------------------------------------------------------------------------------------------- */
 
 export class MapView {
   constructor(root, { res = 1.5, onView = null } = {}) {
@@ -239,15 +209,11 @@ export class MapView {
     this.applyView();
   }
 
-  /* ---------------- view (pan / zoom) ---------------- */
-
   applyView() {
     const { x, y, s } = this.view;
     this.world.style.transform = `translate(${f1(x)}px, ${f1(y)}px) scale(${s})`;
-    /* only the overlay needs the zoom (constant-size handles); setting it higher would restyle every object */
     this.ui.style.setProperty("--mmfu-inv", String(1 / s));
     this.tip.hidden = true;
-    /* while panning/zooming the map is one composited layer (smooth); afterwards it is redrawn sharp */
     this.world.classList.add("is-moving");
     clearTimeout(this.movingTimer);
     this.movingTimer = setTimeout(() => this.world.classList.remove("is-moving"), 260);
@@ -286,7 +252,6 @@ export class MapView {
     this.applyView();
   }
 
-  /** Centre the stage on a map point, optionally at a zoom relative to the fit (1 = fit). */
   centerOn(x, y, zoom = null) {
     const w = this.root.clientWidth || 800, h = this.root.clientHeight || 600;
     const s = zoom ? Math.min(MAX_SCALE, Math.max(MIN_SCALE, this.fitScale() * zoom)) : this.view.s;
@@ -294,7 +259,6 @@ export class MapView {
     this.applyView();
   }
 
-  /** Map point at the centre of the stage and the zoom relative to the fit. */
   viewCenter() {
     const w = this.root.clientWidth || 800, h = this.root.clientHeight || 600;
     return { x: (w / 2 - this.view.x) / this.view.s, y: (h / 2 - this.view.y) / this.view.s, zoom: this.view.s / this.fitScale() };
@@ -309,11 +273,6 @@ export class MapView {
     return [x * this.view.s + this.view.x, y * this.view.s + this.view.y];
   }
 
-  /* ---------------- data ---------------- */
-
-  /**
-   * Draw a map. `opts`: { gm, showHidden (GM sees hidden things dimmed), selection: Set of ids }.
-   */
   setMap(map, opts = {}) {
     this.map = map;
     Object.assign(this.opts, opts);
@@ -335,15 +294,12 @@ export class MapView {
     return landAt(this.geo.lands, x, y)?.id ?? null;
   }
 
-  /* ---------------- base ---------------- */
-
   renderBase(map, t) {
     const geo = this.geo = baseGeometry(map);
     const d = geo.allD;
     const decor = map.style.decor;
     const imageBase = map.base.kind === "imagem" && map.base.image;
 
-    /* paper */
     const tex = t.texture === "stars" || t.texture === "scan" ? textureURL(t.texture) : "";
     const grad = map.style.theme === "ceu"
       ? `linear-gradient(180deg, ${t.sea2} 0%, ${t.sea} 100%)`
@@ -357,7 +313,6 @@ export class MapView {
     this.world.style.setProperty("--mmfu-paper", t.paper);
     this.root.dataset.theme = map.style.theme;
 
-    /* own image base (SVG keeps it sharp) */
     let under = "";
     if ( imageBase ) {
       const fit = map.base.imageFit === "stretch" ? "none" : map.base.imageFit === "contain" ? "xMidYMid meet" : "xMidYMid slice";
@@ -366,10 +321,8 @@ export class MapView {
     this.under.innerHTML = under;
     this.drawLand(map, t);
 
-    /* the paint layer clips to this land */
     this.paint.setLand(d || null);
 
-    /* over: coastline, grid, rhumb lines, frame, header, scale, compass */
     let over = "";
     if ( d ) {
       over += `<path class="mmfu-coast" d="${d}" fill="none" stroke="${t.coast}" stroke-width="${t.coastW}" stroke-linejoin="round"/>`;
@@ -403,11 +356,6 @@ export class MapView {
     this.renderDeco(map, t);
   }
 
-  /**
-   * Coast ripples, cliffs, land fills, inner shading and coast glow on a canvas. These soft layers are costly
-   * to redraw as SVG at every zoom step; as a bitmap they are drawn once per change. The coastline itself stays
-   * a sharp SVG stroke on top.
-   */
   drawLand(map = this.map, t = themeOf(map)) {
     const c = this.landCanvas;
     const res = this.paint.res;
@@ -472,7 +420,6 @@ export class MapView {
     }
   }
 
-  /** Sharper or lighter bitmaps (paint and land) for this computer. */
   setResolution(res) {
     this.paint.setResolution(res);
     if ( this.map ) this.drawLand();
@@ -506,7 +453,6 @@ export class MapView {
     </g>`;
   }
 
-  /** Animated waves in open sea and drifting clouds. */
   renderDeco(map, t) {
     const decor = map.style.decor;
     let html = "";
@@ -535,8 +481,6 @@ export class MapView {
     this.deco.innerHTML = html;
   }
 
-  /* ---------------- objects ---------------- */
-
   renderObjects() {
     const map = this.map;
     if ( !map ) return;
@@ -557,7 +501,6 @@ export class MapView {
         el = fresh;
         this.objectKeys.set(o.id, { el, key });
       }
-      /* keep array order = stacking order */
       const index = o.type === "fx" ? zf++ : zo++;
       if ( el.parentElement !== layer || layer.children[index] !== el ) layer.insertBefore(el, layer.children[index] ?? null);
     }
@@ -621,7 +564,6 @@ export class MapView {
     div.innerHTML = `<div class="ml-w">${glow}${main}${sparks}</div>`;
   }
 
-  /** Names are measured letter by letter: once a font finishes loading, measure its names again. */
   whenFontReady(o) {
     const font = labelFont(o);
     let ready = true;
@@ -686,8 +628,6 @@ export class MapView {
     if ( o.kind !== "mana" && o.showIcon ) html += `<span class="a-icon"><i class="${meta.icon}"></i></span>`;
     div.innerHTML = html;
   }
-
-  /* ---------------- regions and routes ---------------- */
 
   renderVectors(regions, routes) {
     const t = themeOf(this.map);
@@ -787,9 +727,6 @@ export class MapView {
     this.routesG.innerHTML = rts;
   }
 
-  /* ---------------- selection, drafts, ruler, pings ---------------- */
-
-  /** Axis-aligned box of an object in map units (for selection frames). */
   bounds(o) {
     if ( o.type === "stamp" ) {
       const box = stampBox(o);
@@ -806,7 +743,6 @@ export class MapView {
     return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
   }
 
-  /** Selection frames and handles. Handle sizes stay constant on screen. */
   renderSelection(objects) {
     const k = 1 / this.view.s;
     const hs = 7 * k;
@@ -839,7 +775,6 @@ export class MapView {
     this.selG.style.setProperty("--k", String(k));
   }
 
-  /** Route/region being drawn, rubber-band selection box, bucket hover... `svg` is trusted markup. */
   setDraft(svg = "") {
     this.draftG.innerHTML = svg;
   }
@@ -884,8 +819,6 @@ export class MapView {
     setTimeout(() => g.remove(), 2600);
   }
 
-  /* ---------------- tooltip ---------------- */
-
   showTip(o, clientX, clientY, { gm = false } = {}) {
     if ( !o ) {
       this.tip.hidden = true;
@@ -898,9 +831,9 @@ export class MapView {
           : o.type === "region" ? "Região" : "";
     const threat = o.type === "region" && o.threat ? `<div class="tp-threat">Ameaça: ${THREATS[o.threat].label} (d${THREATS[o.threat].die})</div>` : "";
     const note = o.note ? `<div class="tp-note">${escapeHTML(o.note)}</div>` : "";
-    const gmNote = gm && o.gmNote ? `<div class="tp-gm"><i class="fa-solid fa-eye-slash"></i> ${escapeHTML(o.gmNote)}</div>` : "";
-    const link = o.link ? `<div class="tp-link"><i class="fa-solid fa-book-open"></i> Clique para abrir</div>` : "";
-    const hidden = gm && o.hidden ? `<div class="tp-hidden"><i class="fa-solid fa-eye-slash"></i> Escondido dos jogadores</div>` : "";
+    const gmNote = gm && o.gmNote ? `<div class="tp-gm"><i class="mmfu-ic mmfu-ic-eye-off"></i> ${escapeHTML(o.gmNote)}</div>` : "";
+    const link = o.link ? `<div class="tp-link"><i class="mmfu-ic mmfu-ic-book-open"></i> Clique para abrir</div>` : "";
+    const hidden = gm && o.hidden ? `<div class="tp-hidden"><i class="mmfu-ic mmfu-ic-eye-off"></i> Escondido dos jogadores</div>` : "";
     if ( !title && !note && !threat && !gmNote && !link && !hidden && o.type !== "fx" ) {
       this.tip.hidden = true;
       return;

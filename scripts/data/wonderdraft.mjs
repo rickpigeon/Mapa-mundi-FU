@@ -1,9 +1,3 @@
-/**
- * "Wonderdraft" stamps: the 2-Minute Tabletop World Map Assets (No Border), PNG images in assets/wonderdraft.
- * Art by 2-Minute Tabletop (https://www.patreon.com/2minutetabletop), licensed CC BY-NC 4.0
- * (https://creativecommons.org/licenses/by-nc/4.0/). Generated from the original file names; labels in Portuguese.
- * size = default stamp size in map units (30% of the image's longest side); w/h = image pixels.
- */
 export const WONDERDRAFT_DIR = "assets/wonderdraft";
 
 export const WONDERDRAFT_GROUPS = {

@@ -1,7 +1,3 @@
-/**
- * Mapa-mundi-FU: seeded continent generator (pure, no Foundry). Produces closed coastline loops in the
- * 2400 x 1600 map space, the same shape as the World Sheet coastlines, so everything else is shared.
- */
 import { MAP_H, MAP_W, rng } from "./constants.mjs";
 import { polygonArea, simplify } from "./geometry.mjs";
 
@@ -16,7 +12,6 @@ export const SHAPES = {
 
 export const DEFAULT_GEN = { shape: "continentes", land: 0.38, rough: 0.5, islands: 0.4 };
 
-/** Share of land that suits each shape (used when the GM picks a shape). */
 export const SHAPE_LAND = { continentes: 0.38, pangeia: 0.42, dois: 0.4, anel: 0.36, arquipelago: 0.2, flutuantes: 0.18 };
 
 const GW = 161, GH = 108;
@@ -45,7 +40,6 @@ function fbm(noise, x, y, octaves, persistence) {
   return sum / norm;
 }
 
-/** Blobs (centre, radii, angle) that give each shape its layout. */
 function blobsFor(shape, rand) {
   const W = MAP_W, H = MAP_H;
   const blob = (x, y, rx, ry, a = rand() * Math.PI) => ({ x, y, rx, ry, a });
@@ -88,10 +82,6 @@ function blobsFor(shape, rand) {
   }
 }
 
-/**
- * Generate coastline loops. `opts`: { seed, shape, land (0.1-0.7 of the map), rough (0-1), islands (0-1) }.
- * Returns [[[x, y], ...], ...] (outer loops and lake loops; geometry.buildLandmasses sorts them out).
- */
 export function generateLoops(opts = {}) {
   const seed = Number(opts.seed) || 1;
   const shape = SHAPES[opts.shape] ? opts.shape : DEFAULT_GEN.shape;
@@ -123,18 +113,15 @@ export function generateLoops(opts = {}) {
     const n = fbm(noise, x / 260, y / 260, 5, persistence) - 0.5;
     const spikes = Math.max(0, fbm(noise2, x / 110, y / 110, 3, 0.5) - 0.62) * 3 * islands;
     let value = s + n * amp + spikes;
-    /* the edge of the sheet is always sea */
     const ex = Math.min(x, MAP_W - x) / 140, ey = Math.min(y, MAP_H - y) / 140;
     const edge = Math.min(1, ex, ey);
     value *= edge < 1 ? edge * edge * (3 - 2 * edge) : 1;
     field[j * GW + i] = value;
   }
 
-  /* threshold that gives the requested share of land */
   const sorted = Array.from(field).sort((a, b) => b - a);
   const threshold = sorted[Math.floor(land * (sorted.length - 1))];
 
-  /* marching squares on a padded grid (the outside is sea) so every loop closes */
   const PW = GW + 2, PH = GH + 2;
   const val = (i, j) => (i <= 0 || j <= 0 || i >= PW - 1 || j >= PH - 1 ? -1 : field[(j - 1) * GW + (i - 1)] - threshold);
   const points = new Map();
@@ -174,7 +161,6 @@ export function generateLoops(opts = {}) {
     if ( loop.length < 4 ) continue;
     const area = Math.abs(polygonArea(loop));
     if ( area < sx * sy * 2.5 ) continue;
-    /* simplify the closed loop as two open halves */
     const half = Math.floor(loop.length / 2);
     const a = simplify(loop.slice(0, half + 1), sx * 0.28);
     const b = simplify(loop.slice(half).concat([loop[0]]), sx * 0.28);

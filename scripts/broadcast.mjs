@@ -1,9 +1,3 @@
-/**
- * Mapa-mundi-FU: messages between screens on `module.mapa-mundi-fu` (nothing here writes to the world).
- *   { type: "open",  from, x, y, zoom }   GM: open the map on every screen (optionally at a place)
- *   { type: "focus", from, x, y, zoom }   GM: move every open map to this view
- *   { type: "ping",  from, x, y }         anyone (if allowed): a signal on the map for everyone
- */
 import { MODULE_ID, MODULE_TITLE, SOCKET } from "./constants.mjs";
 import { reportError } from "./errors.mjs";
 import { setting } from "./store.mjs";

@@ -1,6 +1,3 @@
-/**
- * Mapa-mundi-FU: a small fantasy place-name generator (original syllables, not the book's list).
- */
 const START = ["Al", "Bel", "Cor", "Dra", "El", "Fen", "Gal", "Hal", "Ir", "Ka", "Lor", "Mir", "Nor", "Or", "Pel", "Quel",
   "Ras", "Sil", "Tor", "Ul", "Val", "Xan", "Yr", "Zel", "Ae", "Bri", "Cael", "Del", "Est", "Fal", "Gwy", "Ith", "Kor", "Lys", "Myr",
   "Nim", "Oss", "Pyr", "Rha", "Sar", "Thal", "Ves", "Wyn", "Aur", "Ceph", "Dun", "Eld", "Fyr", "Hel", "Ily", "Jar", "Lum", "Mor", "Nae"];
@@ -19,7 +16,6 @@ const KINDS = {
   ilha: ["Ilha de {N}", "Ilhas {AFP}", "Arquipélago de {N}", "Ilha {N}"],
   misterio: ["Ruínas de {N}", "Torre de {N}", "Santuário de {N}", "Portal de {N}", "Abismo de {N}"]
 };
-/* [masculine, feminine] */
 const ADJ = [["Esquecido", "Esquecida"], ["Sereno", "Serena"], ["Rubro", "Rubra"], ["Cinzento", "Cinzenta"], ["Dourado", "Dourada"],
   ["Uivante", "Uivante"], ["Profundo", "Profunda"], ["Sombrio", "Sombria"], ["Celeste", "Celeste"], ["Eterno", "Eterna"],
   ["Partido", "Partida"], ["Gélido", "Gélida"], ["Ardente", "Ardente"], ["Silencioso", "Silenciosa"], ["Encantado", "Encantada"],
@@ -35,7 +31,6 @@ export function placeName(r = Math.random) {
   return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
 }
 
-/** Guess a kind of name from a stamp key (montanha, floresta...). */
 export function kindForStamp(key) {
   if ( String(key).startsWith("wd-") ) {
     if ( /mountain|hill|volcano/.test(key) ) return "montanha";

@@ -1,16 +1,8 @@
-/**
- * Mapa-mundi-FU: everything the GM can pick (themes, colours, textures, stamps, effects, routes...).
- * Pure data. Stamp drawings live in stamps-svg.mjs under the same keys.
- */
 import { WONDERDRAFT, WONDERDRAFT_DIR, WONDERDRAFT_GROUPS } from "./data/wonderdraft.mjs";
 
 export { WONDERDRAFT_GROUPS };
 
 
-/* ------------------------------------------------------------------------------------------------
-   Map themes. rings = coast ripples drawn in the sea; inner = shading just inside the coast;
-   cliff = offset shadow under the land (floating islands); glow = coastline glow.
-   ------------------------------------------------------------------------------------------------ */
 export const THEMES = {
   folha: {
     label: "Ficha original", sea: "#ffffff", sea2: "#ffffff", land: "#f7f5f6", coast: "#9b9899", coastW: 2.4,
@@ -69,7 +61,6 @@ export const THEMES = {
   }
 };
 
-/* Terrain colours for the bucket and the brush. */
 export const PALETTE = [
   ["Planície", "#a8c97f"], ["Campos", "#c7dc8f"], ["Floresta", "#4f7d45"], ["Selva", "#2f6b3a"],
   ["Savana", "#c9b26b"], ["Deserto", "#e3c58a"], ["Areia", "#f1dfb0"], ["Estepe", "#b9b48a"],
@@ -82,7 +73,6 @@ export const PALETTE = [
   ["Branco", "#ffffff"], ["Pergaminho", "#efe1bb"], ["Cinza", "#9a9a9a"], ["Tinta", "#2b2b2b"]
 ];
 
-/* Textured brushes (tiles are drawn in paint.mjs). */
 export const TEXTURES = {
   floresta: "Floresta (copas)",
   pinheiros: "Pinheiros",
@@ -102,9 +92,6 @@ export const TEXTURES = {
   escamas: "Escamas"
 };
 
-/* ------------------------------------------------------------------------------------------------
-   Stamps. c1 = main colour (the GM can tint it), c2 = second colour, c3 = accent.
-   ------------------------------------------------------------------------------------------------ */
 export const STAMP_CATEGORIES = {
   relevo: "Relevo",
   vegetacao: "Vegetação",
@@ -118,7 +105,6 @@ export const STAMP_CATEGORIES = {
 };
 
 export const STAMPS = {
-  /* relevo */
   montanha: { label: "Montanha", cat: "relevo", c1: "#8c7b6b", c2: "#f4f7fb", size: 90 },
   cordilheira: { label: "Cordilheira", cat: "relevo", c1: "#8c7b6b", c2: "#f4f7fb", size: 130 },
   pico: { label: "Pico nevado", cat: "relevo", c1: "#7d8fa3", c2: "#ffffff", size: 100 },
@@ -129,7 +115,6 @@ export const STAMPS = {
   cratera: { label: "Cratera", cat: "relevo", c1: "#8a7a6a", c2: "#5a4c40", size: 90 },
   cristal: { label: "Cristais", cat: "relevo", c1: "#8fd4e8", c2: "#c79bf2", size: 80 },
   dunas: { label: "Dunas", cat: "relevo", c1: "#e3c58a", c2: "#c9a565", size: 100 },
-  /* vegetação */
   arvore: { label: "Árvore", cat: "vegetacao", c1: "#5d9a4c", c2: "#7a5a3a", size: 60 },
   pinheiro: { label: "Pinheiro", cat: "vegetacao", c1: "#3f7048", c2: "#7a5a3a", size: 60 },
   floresta: { label: "Floresta", cat: "vegetacao", c1: "#4f8a45", c2: "#3a6b38", size: 100 },
@@ -140,14 +125,12 @@ export const STAMPS = {
   cactos: { label: "Cactos", cat: "vegetacao", c1: "#6aa35a", c2: "#f2a6d4", size: 70 },
   arvoreMorta: { label: "Árvore morta", cat: "vegetacao", c1: "#6b5a4a", c2: "#4a3d32", size: 70 },
   flores: { label: "Campo de flores", cat: "vegetacao", c1: "#f2a6d4", c2: "#ffe066", size: 70 },
-  /* águas */
   lago: { label: "Lago", cat: "agua", c1: "#6fb3dd", c2: "#d2ecf8", size: 90 },
   redemoinho: { label: "Redemoinho", cat: "agua", c1: "#3d7fc1", c2: "#cfe9f7", size: 90 },
   iceberg: { label: "Iceberg", cat: "agua", c1: "#e8f6fc", c2: "#9ccfe6", size: 80 },
   recife: { label: "Recife", cat: "agua", c1: "#f08a7a", c2: "#ffd0a8", size: 80 },
   cachoeira: { label: "Cachoeira", cat: "agua", c1: "#8a7b6b", c2: "#9fd7f2", size: 90 },
   ondas: { label: "Ondas", cat: "agua", c1: "#3d7fc1", c2: "#ffffff", size: 80 },
-  /* lugares */
   vila: { label: "Vila", cat: "lugares", c1: "#c0553a", c2: "#f2e3c2", size: 70 },
   cidade: { label: "Cidade", cat: "lugares", c1: "#c0553a", c2: "#e9dcc0", size: 100 },
   capital: { label: "Capital", cat: "lugares", c1: "#3f6fb0", c2: "#e9e2d0", size: 120 },
@@ -165,7 +148,6 @@ export const STAMPS = {
   ponte: { label: "Ponte", cat: "lugares", c1: "#9a6a40", c2: "#6b4a2b", size: 90 },
   fabrica: { label: "Fábrica", cat: "lugares", c1: "#7a6f68", c2: "#b5651d", size: 100 },
   caverna: { label: "Caverna / masmorra", cat: "lugares", c1: "#8a7b6b", c2: "#1b1714", size: 80 },
-  /* mistérios */
   portal: { label: "Portal", cat: "misterios", c1: "#8a7bd8", c2: "#a59c90", size: 90 },
   obelisco: { label: "Obelisco", cat: "misterios", c1: "#5a5f6a", c2: "#7fd8ff", size: 90 },
   ilhaFlutuante: { label: "Ilha flutuante", cat: "misterios", c1: "#86c96b", c2: "#8a6a4a", size: 110 },
@@ -174,7 +156,6 @@ export const STAMPS = {
   arvoreMundo: { label: "Árvore do mundo", cat: "misterios", c1: "#3f8f6a", c2: "#f7e08a", size: 160 },
   meteoro: { label: "Meteoro caído", cat: "misterios", c1: "#5a4c40", c2: "#ff9a3a", size: 90 },
   olhoCeu: { label: "Fenda no céu", cat: "misterios", c1: "#2b1a40", c2: "#c79bf2", size: 100 },
-  /* monstros */
   dragao: { label: "Dragão", cat: "monstros", c1: "#b23a3a", c2: "#f2c46b", size: 120 },
   serpente: { label: "Serpente marinha", cat: "monstros", c1: "#2f8a7a", c2: "#bfe8d8", size: 120 },
   kraken: { label: "Kraken", cat: "monstros", c1: "#8a3a6a", c2: "#f2b6d0", size: 110 },
@@ -189,13 +170,11 @@ export const STAMPS = {
   aranha: { label: "Aranha gigante", cat: "monstros", c1: "#3a3238", c2: "#d9534f", size: 90 },
   colosso: { label: "Colosso com chifres", cat: "monstros", c1: "#6a5a8a", c2: "#f2e3c2", size: 120 },
   fogoFatuo: { label: "Fogo-fátuo", cat: "monstros", c1: "#7fd8ff", c2: "#ffffff", size: 60 },
-  /* veículos */
   navio: { label: "Navio", cat: "veiculos", c1: "#9a6a40", c2: "#f4ecd8", size: 90 },
   barco: { label: "Barco", cat: "veiculos", c1: "#9a6a40", c2: "#e9e2d0", size: 60 },
   aeronave: { label: "Aeronave", cat: "veiculos", c1: "#c0553a", c2: "#e9dcc0", size: 110 },
   trem: { label: "Trem", cat: "veiculos", c1: "#3a4a5a", c2: "#c43c3c", size: 100 },
   balao: { label: "Balão", cat: "veiculos", c1: "#d9534f", c2: "#f2e3c2", size: 80 },
-  /* marcadores */
   alfinete: { label: "Alfinete", cat: "marcadores", c1: "#d9534f", c2: "#ffffff", size: 50 },
   estrela: { label: "Estrela", cat: "marcadores", c1: "#f2c94c", c2: "#ffffff", size: 50 },
   tesouro: { label: "X do tesouro", cat: "marcadores", c1: "#c43c3c", c2: "#ffffff", size: 50 },
@@ -210,10 +189,6 @@ export const STAMPS = {
   rosa: { label: "Rosa dos ventos", cat: "marcadores", c1: "#2c3a35", c2: "#c9a24a", size: 140 }
 };
 
-/*
- * "Wonderdraft" stamps: ready-made PNG images (2-Minute Tabletop, CC BY-NC 4.0). `img` marks a raster stamp:
- * its colours cannot be changed and its box follows the picture's proportions (w x h).
- */
 for ( const [key, e] of Object.entries(WONDERDRAFT) ) {
   STAMPS[key] = {
     label: e.label, cat: "wonderdraft", sub: e.group, img: `${WONDERDRAFT_DIR}/${e.file}`,
@@ -222,14 +197,12 @@ for ( const [key, e] of Object.entries(WONDERDRAFT) ) {
   };
 }
 
-/** Font size (map units) of the name shown with a stamp: follows the box's short side; inside banners, its height. */
 export function stampNameSize(o) {
   const box = stampBox(o);
   if ( STAMPS[o.key]?.nameInside ) return Math.max(14, box.h * 0.34);
   return Math.max(20, Math.min(o.size * 0.24, Math.min(box.w, box.h) * 0.35));
 }
 
-/** Width and height of a stamp's box in map units (square for drawings, the picture's shape for images). */
 export function stampBox(o) {
   const meta = STAMPS[o.key];
   if ( !meta?.img || !meta.w || !meta.h ) return { w: o.size, h: o.size };
@@ -237,7 +210,6 @@ export function stampBox(o) {
   return { w: meta.w * k, h: meta.h * k };
 }
 
-/* Animations a stamp can have. */
 export const STAMP_FX = {
   none: "Nenhuma",
   flutuar: "Flutuar",
@@ -251,7 +223,6 @@ export const STAMP_FX = {
   sombra: "Aura sombria"
 };
 
-/* Name effects. */
 export const LABEL_FX = {
   none: "Nenhum",
   brilho: "Brilho",
@@ -271,39 +242,36 @@ export const LABEL_FX = {
   arcano: "Arcano"
 };
 
-/* Latent mana: Fabula Ultima's damage types except physical (same colours as the card-atlas module). */
 export const ELEMENTS = {
-  air: { label: "Ar", icon: "fa-solid fa-wind", color: "#9be7c4" },
-  bolt: { label: "Raio", icon: "fa-solid fa-bolt", color: "#ffe34d" },
-  dark: { label: "Trevas", icon: "fa-solid fa-moon", color: "#a77bff" },
-  earth: { label: "Terra", icon: "fa-solid fa-mountain", color: "#d3a356" },
-  fire: { label: "Fogo", icon: "fa-solid fa-fire", color: "#ff7a2f" },
-  ice: { label: "Gelo", icon: "fa-solid fa-snowflake", color: "#8fe3ff" },
-  light: { label: "Luz", icon: "fa-solid fa-sun", color: "#fff1a8" },
-  poison: { label: "Veneno", icon: "fa-solid fa-skull-crossbones", color: "#d670a0" }
+  air: { label: "Ar", icon: "mmfu-ic mmfu-ic-wind", color: "#9be7c4" },
+  bolt: { label: "Raio", icon: "mmfu-ic mmfu-ic-zap", color: "#ffe34d" },
+  dark: { label: "Trevas", icon: "mmfu-ic mmfu-ic-moon", color: "#a77bff" },
+  earth: { label: "Terra", icon: "mmfu-ic mmfu-ic-mountain", color: "#d3a356" },
+  fire: { label: "Fogo", icon: "mmfu-ic mmfu-ic-flame", color: "#ff7a2f" },
+  ice: { label: "Gelo", icon: "mmfu-ic mmfu-ic-snowflake", color: "#8fe3ff" },
+  light: { label: "Luz", icon: "mmfu-ic mmfu-ic-sun", color: "#fff1a8" },
+  poison: { label: "Veneno", icon: "mmfu-ic mmfu-ic-poison", color: "#d670a0" }
 };
 
-/* Area effects (VFX on the map). */
 export const AREA_FX = {
-  mana: { label: "Mana latente", icon: "fa-solid fa-hand-sparkles", color: null, r: 90 },
-  nevoa: { label: "Névoa", icon: "fa-solid fa-smog", color: "#e8eef2", r: 160 },
-  tempestade: { label: "Tempestade", icon: "fa-solid fa-cloud-bolt", color: "#4a5568", r: 140 },
-  redemoinho: { label: "Redemoinho", icon: "fa-solid fa-hurricane", color: "#5fa8d3", r: 90 },
-  aurora: { label: "Aurora", icon: "fa-solid fa-rainbow", color: "#6ff0b0", r: 200 },
-  brilho: { label: "Luzes de fada", icon: "fa-solid fa-wand-magic-sparkles", color: "#fff3a8", r: 100 },
-  fumaca: { label: "Fumaça", icon: "fa-solid fa-cloud", color: "#6b6560", r: 80 },
-  chuva: { label: "Chuva", icon: "fa-solid fa-cloud-rain", color: "#9cc7e6", r: 130 },
-  neve: { label: "Nevasca", icon: "fa-solid fa-snowflake", color: "#ffffff", r: 130 },
-  miasma: { label: "Miasma", icon: "fa-solid fa-biohazard", color: "#8a4fd0", r: 120 },
-  farol: { label: "Farol", icon: "fa-solid fa-tower-observation", color: "#fff1a8", r: 160 },
-  portal: { label: "Portal", icon: "fa-solid fa-circle-notch", color: "#b48cff", r: 70 },
-  brasas: { label: "Brasas", icon: "fa-solid fa-fire-flame-curved", color: "#ff8a3a", r: 90 },
-  estrelas: { label: "Estrelas cadentes", icon: "fa-solid fa-star", color: "#fff6d0", r: 180 },
-  pulso: { label: "Pulso de alerta", icon: "fa-solid fa-circle-exclamation", color: "#ff4d4d", r: 70 },
-  bolhas: { label: "Bolhas", icon: "fa-solid fa-circle", color: "#9fe3ff", r: 90 }
+  mana: { label: "Mana latente", icon: "mmfu-ic mmfu-ic-sparkles", color: null, r: 90 },
+  nevoa: { label: "Névoa", icon: "mmfu-ic mmfu-ic-cloud-fog", color: "#e8eef2", r: 160 },
+  tempestade: { label: "Tempestade", icon: "mmfu-ic mmfu-ic-cloud-lightning", color: "#4a5568", r: 140 },
+  redemoinho: { label: "Redemoinho", icon: "mmfu-ic mmfu-ic-hurricane", color: "#5fa8d3", r: 90 },
+  aurora: { label: "Aurora", icon: "mmfu-ic mmfu-ic-rainbow", color: "#6ff0b0", r: 200 },
+  brilho: { label: "Luzes de fada", icon: "mmfu-ic mmfu-ic-wand", color: "#fff3a8", r: 100 },
+  fumaca: { label: "Fumaça", icon: "mmfu-ic mmfu-ic-cloud", color: "#6b6560", r: 80 },
+  chuva: { label: "Chuva", icon: "mmfu-ic mmfu-ic-cloud-rain", color: "#9cc7e6", r: 130 },
+  neve: { label: "Nevasca", icon: "mmfu-ic mmfu-ic-snowflake", color: "#ffffff", r: 130 },
+  miasma: { label: "Miasma", icon: "mmfu-ic mmfu-ic-radiation", color: "#8a4fd0", r: 120 },
+  farol: { label: "Farol", icon: "mmfu-ic mmfu-ic-lighthouse", color: "#fff1a8", r: 160 },
+  portal: { label: "Portal", icon: "mmfu-ic mmfu-ic-loader-circle", color: "#b48cff", r: 70 },
+  brasas: { label: "Brasas", icon: "mmfu-ic mmfu-ic-campfire", color: "#ff8a3a", r: 90 },
+  estrelas: { label: "Estrelas cadentes", icon: "mmfu-ic mmfu-ic-star", color: "#fff6d0", r: 180 },
+  pulso: { label: "Pulso de alerta", icon: "mmfu-ic mmfu-ic-circle-alert", color: "#ff4d4d", r: 70 },
+  bolhas: { label: "Bolhas", icon: "mmfu-ic mmfu-ic-circle", color: "#9fe3ff", r: 90 }
 };
 
-/* Routes. */
 export const ROUTE_STYLES = {
   estrada: { label: "Estrada", color: "#7a5a3a", width: 6 },
   trilha: { label: "Trilha", color: "#6b4a2b", width: 4 },
@@ -317,7 +285,6 @@ export const ROUTE_STYLES = {
   viagem: { label: "Viagem do grupo", color: "#d9534f", width: 5 }
 };
 
-/* Region fill patterns and borders. */
 export const REGION_PATTERNS = {
   liso: "Cor lisa",
   hachura: "Hachura",
@@ -334,7 +301,6 @@ export const REGION_BORDERS = {
   nenhuma: "Sem borda"
 };
 
-/** Travel threat (Fabula Ultima, Livro Básico p. 106): the die of the day's Travel Roll. */
 export const THREATS = {
   minimo: { label: "Mínimo", die: 6 },
   baixo: { label: "Baixo", die: 8 },
@@ -344,7 +310,6 @@ export const THREATS = {
 };
 export const THREAT_KEYS = Object.keys(THREATS);
 
-/* Map decorations that can be switched on and off. */
 export const DECOR = {
   grid: "Grade (quadrados)",
   rhumb: "Linhas de rumo",
@@ -358,7 +323,6 @@ export const DECOR = {
   vignette: "Vinheta nas bordas"
 };
 
-/** Fonts for names: Foundry's loaded fonts (core and the ones the GM added) plus common system fonts. */
 export function fontChoices() {
   let fonts = [];
   try {

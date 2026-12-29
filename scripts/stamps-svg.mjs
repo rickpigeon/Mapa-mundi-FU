@@ -1,13 +1,6 @@
-/**
- * Mapa-mundi-FU: the stamp drawings (original art for this module), one SVG <symbol> per stamp, in a
- * 100 x 100 box. Colours come from CSS variables set on each stamp: --c1 (main, tintable), --c2, --c3,
- * the derived --c1d/--c1l/--c2d (darker/lighter, see the stylesheet) and --ink (outline).
- */
-
 import { PATH, shade } from "./constants.mjs";
 import { STAMPS } from "./catalog.mjs";
 
-/** Darker variant of a fill token: "c1" -> "c1d", "#hex" -> darker hex. */
 const dark = f => (f.startsWith("#") ? shade(f, -0.28) : `${f}d`);
 
 const FILL = f => {
@@ -18,19 +11,13 @@ const FILL = f => {
   return `var(--${f})`;
 };
 const style = (fill, sw, extra = "") => `style="fill:${FILL(fill)};stroke:${sw ? "var(--ink)" : "none"};stroke-width:${sw || 0};stroke-linejoin:round;stroke-linecap:round${extra}"`;
-/** filled shape with ink outline */
 const S = (d, fill = "c1", sw = 3, extra = "") => `<path d="${d}" ${style(fill, sw, extra)}/>`;
-/** filled shape without outline */
 const F = (d, fill = "c1d", extra = "") => `<path d="${d}" ${style(fill, 0, extra)}/>`;
-/** stroke only (colour token) */
 const L = (d, col = "ink", sw = 3, extra = "") => `<path d="${d}" style="fill:none;stroke:${FILL(col)};stroke-width:${sw};stroke-linejoin:round;stroke-linecap:round${extra}"/>`;
 const C = (cx, cy, r, fill = "c1", sw = 3, extra = "") => `<circle cx="${cx}" cy="${cy}" r="${r}" ${style(fill, sw, extra)}/>`;
 const E = (cx, cy, rx, ry, fill = "c1", sw = 3, extra = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${style(fill, sw, extra)}/>`;
 const G = (t, ...kids) => `<g transform="${t}">${kids.join("")}</g>`;
 
-/* ---------- building blocks ---------- */
-
-/** A mountain with a shaded right flank and an optional snow cap. */
 function peak(cx, base, w, h, snow = true) {
   const l = cx - w / 2, r = cx + w / 2, ax = cx - w * 0.06, ay = base - h;
   const s1x = ax + w * 0.13, s1y = ay + h * 0.2;
@@ -102,10 +89,7 @@ function waterLine(y, x0 = 8, x1 = 92) {
   return L(d, "c3", 2.5);
 }
 
-/* ---------- the stamps ---------- */
-
 export const STAMP_SVG = {
-  /* relevo */
   montanha: peak(50, 86, 84, 66),
   cordilheira: peak(30, 76, 50, 46) + peak(72, 74, 48, 50) + peak(50, 90, 66, 62),
   pico: peak(50, 90, 70, 82),
@@ -128,7 +112,6 @@ export const STAMP_SVG = {
     + F("M66 58 Q80 62 96 76 L96 88 L74 88 Q78 72 66 58 Z") + S("M4 80 Q26 50 48 70 Q66 52 96 76 L96 88 L4 88 Z", "none")
     + L("M12 82 q12 -6 24 0", "c2", 2),
 
-  /* vegetação */
   arvore: roundTree(50, 88, 2.1),
   pinheiro: pineTree(50, 92, 1.9),
   floresta: roundTree(32, 66, 1.25) + roundTree(70, 62, 1.25) + roundTree(50, 90, 1.45) + roundTree(22, 92, 1.05) + roundTree(80, 92, 1.05),
@@ -157,7 +140,6 @@ export const STAMP_SVG = {
       C(x - 5, y, 4.2, "c1", 1.8) + C(x + 5, y, 4.2, "c1", 1.8) + C(x, y - 5, 4.2, "c1", 1.8) + C(x, y + 5, 4.2, "c1", 1.8) + C(x, y, 3.2, "c2", 1.6)
     )).join(""),
 
-  /* águas */
   lago: S("M14 58 C10 40 34 30 52 34 C74 30 94 42 88 60 C84 76 60 80 44 76 C24 78 16 70 14 58 Z")
     + F("M88 60 C84 76 60 80 44 76 C60 72 78 70 88 60 Z", "c1d") + L("M30 50 q6 -4 12 0 M54 60 q6 -4 12 0 M40 66 q4 -3 8 0", "c2", 2.5),
   redemoinho: C(50, 50, 40, "c1", 3) + L("M50 50 m0 -6 a6 6 0 1 1 -6 6 a12 12 0 0 1 12 -12 a18 18 0 0 1 18 18 a24 24 0 0 1 -24 24 a30 30 0 0 1 -30 -30 a34 34 0 0 1 30 -34", "c2", 4.5)
@@ -176,7 +158,6 @@ export const STAMP_SVG = {
     + L(`M${x - 6} ${y - 3} Q${x + 2} ${y - 7} ${x + 10} ${y - 2}`, "c2", 2)
   )).join(""),
 
-  /* lugares */
   vila: house(14, 90, 20, 16) + house(54, 86, 24, 18) + house(34, 70, 18, 14) + house(64, 62, 16, 12),
   cidade: S("M6 92 L6 74 L94 74 L94 92 Z", "#a59c90", 2.5) + house(10, 72, 16, 12) + tower(30, 74, 12, 34, "c1", "c2") + house(46, 72, 18, 18)
     + house(68, 72, 18, 14) + L("M6 82 L94 82", "#7f776d", 2) + S("M44 92 L44 82 Q50 76 56 82 L56 92 Z", "k", 0),
@@ -221,7 +202,6 @@ export const STAMP_SVG = {
   caverna: S("M4 92 Q16 30 54 28 Q88 30 96 92 Z", "c1") + F("M54 28 Q88 30 96 92 L74 92 Q76 50 54 28 Z") + S("M4 92 Q16 30 54 28 Q88 30 96 92 Z", "none")
     + S("M30 92 Q32 56 50 54 Q68 56 70 92 Z", "c2", 2.5) + L("M38 58 L40 64 M50 54 L50 61 M62 58 L60 64", "w", 3),
 
-  /* mistérios */
   portal: S("M20 92 L20 44 Q20 12 50 12 Q80 12 80 44 L80 92 L66 92 L66 44 Q66 26 50 26 Q34 26 34 44 L34 92 Z", "c2")
     + S("M34 92 L34 44 Q34 26 50 26 Q66 26 66 44 L66 92 Z", "c1", 2, ";opacity:0.9")
     + L("M50 60 m0 -4 a4 4 0 1 1 -4 4 a9 9 0 0 1 9 -9 a14 14 0 0 1 14 14", "w", 2.5) + L("M26 30 l-4 -4 M74 30 l4 -4 M50 8 l0 -5", "c1", 3),
@@ -249,7 +229,6 @@ export const STAMP_SVG = {
   olhoCeu: S("M50 6 L58 30 L74 24 L62 48 L86 60 L60 64 L66 90 L50 70 L34 92 L38 64 L14 62 L38 48 L26 22 L44 30 Z", "c2", 2.5, ";opacity:0.55")
     + S("M50 16 L56 34 L66 32 L58 48 L72 58 L56 60 L60 78 L50 64 L40 80 L42 60 L28 58 L42 48 L34 30 L46 34 Z", "c1", 2.5),
 
-  /* monstros */
   dragao: S("M20 64 Q8 54 12 40 Q16 52 26 54 Q34 40 48 42 L66 30 Q76 22 86 26 L92 24 L88 32 Q92 36 90 40 L80 40 Q74 44 70 52 Q72 64 62 72 L70 88 L62 88 L54 74 Q46 78 38 76 L36 88 L28 88 L30 72 Q22 70 20 64 Z")
     + S("M44 46 Q40 14 18 8 Q30 22 26 30 Q22 26 12 26 Q24 36 34 48 Z", "c2", 2.5) + L("M44 46 Q34 30 18 8 M38 48 Q30 36 12 26", "ink", 1.8)
     + C(84, 31, 2, "k", 0) + L("M84 25 L80 16 M88 25 L90 16", "ink", 2.5) + F("M34 70 Q46 72 56 66 Q50 74 38 74 Z", "c2")
@@ -298,7 +277,6 @@ export const STAMP_SVG = {
   fogoFatuo: S("M50 92 Q24 84 28 60 Q32 44 44 32 Q42 46 50 50 Q50 30 62 16 Q60 36 70 48 Q80 60 74 76 Q68 90 50 92 Z", "c1", 2.5, ";opacity:0.9")
     + S("M50 84 Q36 78 40 64 Q44 56 50 54 Q52 64 58 66 Q64 72 60 80 Q56 86 50 84 Z", "c2", 0) + C(46, 70, 2, "k", 0) + C(56, 70, 2, "k", 0),
 
-  /* veículos */
   navio: waterLine(88, 6, 94) + S("M10 66 L90 66 L80 84 L22 84 Z", "c1") + F("M60 66 L90 66 L80 84 L62 84 Z") + S("M10 66 L90 66 L80 84 L22 84 Z", "none")
     + L("M36 66 L36 10 M64 66 L64 18", "ink", 3) + S("M24 18 Q36 26 48 18 L50 44 Q36 52 22 44 Z", "c2", 2.5) + S("M54 24 Q64 30 74 24 L76 52 Q64 58 52 52 Z", "c2", 2.5)
     + flag(36, 12, "#c43c3c", 8) + L("M16 72 L84 72", "c1d", 2),
@@ -314,7 +292,6 @@ export const STAMP_SVG = {
     + S("M50 6 Q86 6 84 40 Q82 58 60 70 L40 70 Q18 58 16 40 Q14 6 50 6 Z", "none") + L("M40 70 L42 80 M60 70 L58 80", "ink", 2)
     + S("M40 80 L60 80 L58 92 L42 92 Z", "#9a6a40", 2.5),
 
-  /* marcadores */
   alfinete: S("M50 94 Q24 58 24 38 A26 26 0 0 1 76 38 Q76 58 50 94 Z") + F("M66 18 A26 26 0 0 1 76 38 Q76 58 50 94 Q70 54 66 18 Z") + S("M50 94 Q24 58 24 38 A26 26 0 0 1 76 38 Q76 58 50 94 Z", "none") + C(50, 38, 10, "c2", 2.5),
   estrela: S("M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 37 Z") + F("M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 Z") + S("M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 37 Z", "none") + L("M44 30 L40 42", "c2", 3),
   tesouro: L("M20 20 L80 80 M80 20 L20 80", "ink", 18) + L("M20 20 L80 80 M80 20 L20 80", "c1", 12),
@@ -339,7 +316,6 @@ export const STAMP_SVG = {
     + C(50, 50, 4, "c2", 1.5) + `<text x="50" y="3" text-anchor="middle" style="font:bold 9px serif;fill:var(--c1);dominant-baseline:hanging">N</text>`
 };
 
-/** Inject the sprite into the document once (hidden), so stamps can <use href="#mmfu-st-key">. */
 export function ensureSprite(doc = document) {
   if ( doc.getElementById("mmfu-sprite") ) return;
   const symbols = Object.entries(STAMP_SVG).map(([key, body]) => `<symbol id="mmfu-st-${key}" viewBox="0 0 100 100" overflow="visible">${body}</symbol>`).join("");
@@ -351,15 +327,12 @@ export function ensureSprite(doc = document) {
   doc.body.append(holder);
 }
 
-/** Drawings may spill a little outside their 100 x 100 box (smoke, halos): images keep this margin. */
 export const STAMP_PAD = 15;
 
-/** Colour variables of a stamp with explicit values (an image cannot inherit the page's CSS). */
 export function stampVars(c1, c2, ink = "#2f2620") {
   return { c1, c2, c3: "#4f9fd6", ink, c1d: shade(c1, -0.28), c1l: shade(c1, 0.4), c2d: shade(c2, -0.28) };
 }
 
-/** A standalone SVG string for one stamp, with STAMP_PAD units of margin on every side. */
 export function standaloneStamp(key, vars) {
   const body = STAMP_SVG[key] ?? "";
   const style = Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(";");
@@ -369,14 +342,12 @@ export function standaloneStamp(key, vars) {
 
 const urlCache = new Map();
 
-/** Where a stamp's picture comes from: the module's image file (Wonderdraft) or a drawing in these colours. */
 export function stampSrc(key, c1, c2) {
   const meta = STAMPS[key];
   if ( meta?.img ) return `${PATH}/${meta.img}`;
   return stampURL(key, c1 ?? meta?.c1 ?? "#8c7b6b", c2 ?? meta?.c2 ?? "#f4f7fb");
 }
 
-/** Data URL of a stamp in given colours. Same stamp + colours = same URL, decoded once by the browser. */
 export function stampURL(key, c1, c2) {
   const id = `${key}|${c1}|${c2}`;
   let url = urlCache.get(id);

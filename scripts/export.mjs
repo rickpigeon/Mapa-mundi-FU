@@ -1,7 +1,4 @@
-/**
- * Mapa-mundi-FU: save the map as a PNG (a still frame: effects become a static glow).
- */
-import { MAP_H, MAP_W, shade } from "./constants.mjs";
+import { MAP_H, MAP_W } from "./constants.mjs";
 import { AREA_FX, ELEMENTS, STAMPS, stampBox, stampNameSize } from "./catalog.mjs";
 import { STAMP_PAD, STAMP_SVG, standaloneStamp, stampSrc, stampVars } from "./stamps-svg.mjs";
 import { labelFont, layoutLabel, textureURL, themeOf } from "./view.mjs";
@@ -25,7 +22,6 @@ async function svgImage(inner, extraDefs = "") {
   }
 }
 
-/** Replace <use href="#mmfu-st-key"> with the drawing itself (an SVG image cannot see the page's sprite). */
 function inlineUses(markup) {
   return markup.replace(/<use href="#mmfu-st-(\w+)"[^>]*?(\/>|><\/use>)/g, (m, key) => STAMP_SVG[key] ?? "");
 }
@@ -39,7 +35,6 @@ export async function exportPNG(view, map, { asPlayer = true, scale = 1 } = {}) 
   const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
 
-  /* sea */
   const grad = map.style.theme === "ceu" ? ctx.createLinearGradient(0, 0, 0, MAP_H)
     : ctx.createRadialGradient(MAP_W / 2, MAP_H * 0.45, MAP_H * 0.3, MAP_W / 2, MAP_H * 0.45, MAP_W * 0.62);
   if ( map.style.theme === "ceu" ) { grad.addColorStop(0, t.sea2); grad.addColorStop(1, t.sea); }
@@ -48,7 +43,6 @@ export async function exportPNG(view, map, { asPlayer = true, scale = 1 } = {}) 
   ctx.fillRect(0, 0, MAP_W, MAP_H);
   if ( t.texture === "stars" || t.texture === "scan" ) await drawTile(ctx, textureURL(t.texture));
 
-  /* own image base */
   if ( map.base.kind === "imagem" && map.base.image ) {
     try {
       const img = await loadImage(map.base.image);
@@ -64,7 +58,6 @@ export async function exportPNG(view, map, { asPlayer = true, scale = 1 } = {}) 
     }
   }
 
-  /* under SVG (without the <image>), painting, grain, coastline/grid/decorations, regions/routes */
   ctx.drawImage(view.landCanvas, 0, 0, MAP_W, MAP_H);
   ctx.drawImage(view.paint.canvas, 0, 0, MAP_W, MAP_H);
   if ( t.texture === "paper" || t.texture === "parchment" ) await drawTile(ctx, textureURL(t.texture));
@@ -73,7 +66,6 @@ export async function exportPNG(view, map, { asPlayer = true, scale = 1 } = {}) 
 
   const visible = map.objects.filter(o => !(asPlayer && o.hidden));
 
-  /* effects as a static glow */
   for ( const o of visible.filter(o => o.type === "fx") ) {
     const c = o.kind === "mana" ? ELEMENTS[o.element].color : (o.color ?? AREA_FX[o.kind].color);
     const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
@@ -84,7 +76,6 @@ export async function exportPNG(view, map, { asPlayer = true, scale = 1 } = {}) 
     ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
   }
 
-  /* stamps */
   for ( const o of visible.filter(o => o.type === "stamp") ) {
     const meta = STAMPS[o.key];
     if ( o.aura && ELEMENTS[o.aura] ) {
@@ -134,7 +125,6 @@ export async function exportPNG(view, map, { asPlayer = true, scale = 1 } = {}) 
     }
   }
 
-  /* names */
   for ( const o of visible.filter(o => o.type === "label") ) {
     const lay = layoutLabel(o);
     ctx.save();
@@ -183,7 +173,6 @@ async function drawTile(ctx, url) {
   }
 }
 
-/** Build the PNG and hand it to the browser as a download. */
 export async function downloadPNG(view, map, opts) {
   const canvas = await exportPNG(view, map, opts);
   const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));

@@ -1,9 +1,4 @@
-/**
- * Mapa-mundi-FU: the map window. Everybody can look (pan, zoom, places, ruler, signals); only the GM edits.
- * ApplicationV2 without templates: the shell is built once and then updated by hand, so the canvas,
- * the view and the animations survive every edit.
- */
-import { CELL, MAP_H, MAP_W, MODULE_ID, MODULE_TITLE, formatDays, uid } from "./constants.mjs";
+import { CELL, MAP_H, MAP_W, MODULE_ID, MODULE_TITLE, formatDays, uid, labelButtons } from "./constants.mjs";
 import { AREA_FX, ROUTE_STYLES, STAMPS, THREATS, THREAT_KEYS } from "./catalog.mjs";
 import { encodePoints, flatten, pairs, pointInPolygon, polylineLength, samplePolyline, simplify } from "./geometry.mjs";
 import { SHAPE_LAND } from "./generator.mjs";
@@ -77,7 +72,7 @@ function dragData(event) {
   try {
     const TE = foundry.applications?.ux?.TextEditor?.implementation;
     if ( TE?.getDragEventData ) return TE.getDragEventData(event);
-  } catch ( err ) { /* fall back */ }
+  } catch ( err ) { }
   try {
     return JSON.parse(event.dataTransfer?.getData("text/plain") || "null");
   } catch ( err ) {
@@ -89,19 +84,14 @@ export class MapApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: APP_ID,
     classes: ["mapa-mundi-fu", "mmfu-app"],
-    window: { title: MODULE_TITLE, icon: "fa-solid fa-map-location-dot", resizable: true },
+    window: { title: MODULE_TITLE, icon: "mmfu-ic mmfu-ic-map-pinned", resizable: true },
     position: { width: 1280, height: 820 }
   };
-
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Opening                                                                                          */
-  /* ---------------------------------------------------------------------------------------------- */
 
   static get instance() {
     return foundry.applications.instances.get(APP_ID) ?? null;
   }
 
-  /** Open (or bring up) the map. `point` = { x, y, zoom } to look at. */
   static open(point = null) {
     let app = MapApp.instance;
     if ( !app ) {
@@ -157,10 +147,6 @@ export class MapApp extends ApplicationV2 {
     return game.user.isGM && this.ed.mode === "edit";
   }
 
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Rendering (built once)                                                                           */
-  /* ---------------------------------------------------------------------------------------------- */
-
   async _renderHTML() {
     this.shell ??= this.buildShell();
     return this.shell;
@@ -208,15 +194,15 @@ export class MapApp extends ApplicationV2 {
     const rail = Object.entries(TOOLS).map(([k, t]) => `<button type="button" class="mmfu-tool" data-act="tool" data-tool="${k}" data-tooltip="${t.label} (${t.key})" aria-label="${t.label}"><i class="${t.icon}"></i></button>`).join("");
     el.innerHTML = `
       <div class="mmfu-top">
-        ${gm ? `<div class="mmfu-modes"><button type="button" data-act="mode" data-mode="edit"><i class="fa-solid fa-pen-ruler"></i> Editar</button><button type="button" data-act="mode" data-mode="view"><i class="fa-solid fa-eye"></i> Ver como jogador</button></div>
-        ${btn("undo", "fa-solid fa-rotate-left", "Desfazer (Ctrl+Z)")}${btn("redo", "fa-solid fa-rotate-right", "Refazer (Ctrl+Y)")}` : `<div class="mmfu-player-title"><i class="fa-solid fa-map-location-dot"></i> <span class="t-world"></span></div>`}
+        ${gm ? `<div class="mmfu-modes"><button type="button" data-act="mode" data-mode="edit"><i class="mmfu-ic mmfu-ic-pencil-ruler"></i> Editar</button><button type="button" data-act="mode" data-mode="view"><i class="mmfu-ic mmfu-ic-eye"></i> Ver como jogador</button></div>
+        ${btn("undo", "mmfu-ic mmfu-ic-rotate-ccw", "Desfazer (Ctrl+Z)")}${btn("redo", "mmfu-ic mmfu-ic-rotate-cw", "Refazer (Ctrl+Y)")}` : `<div class="mmfu-player-title"><i class="mmfu-ic mmfu-ic-map-pinned"></i> <span class="t-world"></span></div>`}
         <div class="mmfu-spacer"></div>
-        ${btn("zoom-out", "fa-solid fa-magnifying-glass-minus", "Afastar")}${btn("fit", "fa-solid fa-expand", "Mapa inteiro")}${btn("zoom-in", "fa-solid fa-magnifying-glass-plus", "Aproximar")}
-        ${gm ? "" : btn("tool", "fa-solid fa-ruler", "Medir dias de viagem (M)", ` data-tool="ruler"`)}
-        ${btn("sheet", "fa-solid fa-scroll", "Ficha do mundo")}
-        ${gm ? btn("show-all", "fa-solid fa-users", "Abrir o mapa para todos os jogadores") + btn("focus-all", "fa-solid fa-bullseye", "Levar a vista de todos para cá") : ""}
-        ${btn("export", "fa-solid fa-image", "Salvar como imagem PNG")}
-        ${btn("full", "fa-solid fa-up-right-and-down-left-from-center", "Ocupar a tela toda")}
+        ${btn("zoom-out", "mmfu-ic mmfu-ic-zoom-out", "Afastar")}${btn("fit", "mmfu-ic mmfu-ic-map", "Mapa inteiro")}${btn("zoom-in", "mmfu-ic mmfu-ic-zoom-in", "Aproximar")}
+        ${gm ? "" : btn("tool", "mmfu-ic mmfu-ic-ruler", "Medir dias de viagem (M)", ` data-tool="ruler"`)}
+        ${btn("sheet", "mmfu-ic mmfu-ic-scroll", "Ficha do mundo")}
+        ${gm ? btn("show-all", "mmfu-ic mmfu-ic-users", "Abrir o mapa para todos os jogadores") + btn("focus-all", "mmfu-ic mmfu-ic-target", "Levar a vista de todos para cá") : ""}
+        ${btn("export", "mmfu-ic mmfu-ic-image", "Salvar como imagem PNG")}
+        ${btn("full", "mmfu-ic mmfu-ic-maximize", "Ocupar a tela toda")}
       </div>
       <div class="mmfu-body">
         ${gm ? `<div class="mmfu-rail">${rail}</div>` : ""}
@@ -257,7 +243,7 @@ export class MapApp extends ApplicationV2 {
     try {
       const el = this.window?.title;
       if ( el instanceof HTMLElement ) el.textContent = title;
-    } catch ( err ) { /* window title is cosmetic */ }
+    } catch ( err ) { }
     const t = this.shell.querySelector(".t-world");
     if ( t ) t.textContent = world || "Mapa-múndi";
   }
@@ -286,7 +272,6 @@ export class MapApp extends ApplicationV2 {
     return this.ed.tab;
   }
 
-  /** The tool in effect: players and the GM's player view only have the ruler and the hand. */
   activeTool() {
     if ( this.editing ) return this.ed.tool;
     return this.ed.tool === "ruler" ? "ruler" : "view";
@@ -303,8 +288,13 @@ export class MapApp extends ApplicationV2 {
       const sel = this.selectedObjects();
       html = this.ed.tool === "select" && sel.length ? inspector(this, sel) : toolPanel(this);
     }
+    const active = pane.contains(document.activeElement) ? document.activeElement : null;
+    const keyOf = el => `${el.tagName}|${JSON.stringify({ ...el.dataset })}`;
+    const key = active ? keyOf(active) : null;
     pane.innerHTML = html;
+    labelButtons(pane);
     pane.scrollTop = scroll;
+    if ( key ) Array.from(pane.querySelectorAll(active.tagName)).find(el => keyOf(el) === key)?.focus({ preventScroll: true });
     if ( tab === "places" && this.ed.query ) this.filterPlaces(this.ed.query);
   }
 
@@ -349,10 +339,6 @@ export class MapApp extends ApplicationV2 {
     this.mv.ping(point.x, point.y, "#ffffff");
   }
 
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Data, history, saving                                                                            */
-  /* ---------------------------------------------------------------------------------------------- */
-
   selectedObjects() {
     return this.mapData.objects.filter(o => this.selection.has(o.id));
   }
@@ -371,7 +357,6 @@ export class MapApp extends ApplicationV2 {
     this.future = [];
   }
 
-  /** Open an undo step once per gesture (a drag, a slider move, a typed field). */
   beginGesture() {
     if ( this.gestureOpen ) return;
     this.pushHistory();
@@ -429,7 +414,6 @@ export class MapApp extends ApplicationV2 {
     this.setSaveState("Salvando...");
     const data = { rev: this.paintData.rev, image: this.paintData.image, strokes: this.paintData.strokes };
     savePaint(data).then(() => this.setSaveState("Salvo")).catch(err => reportError(err, "salvar a pintura"));
-    /* every save sends the whole painting to every player: past ~600 KB suggest flattening it */
     const size = paintSize(data);
     if ( size > 600000 && !this.warnedSize ) {
       this.warnedSize = true;
@@ -437,14 +421,13 @@ export class MapApp extends ApplicationV2 {
     }
   }
 
-  /** Flatten the painting into an image file in the world folder; the stroke list starts empty again. */
   async consolidatePaint() {
     const FP = foundry.applications?.apps?.FilePicker?.implementation ?? foundry.applications?.apps?.FilePicker ?? globalThis.FilePicker;
     if ( !FP?.upload ) throw new Error("o envio de arquivos não está disponível");
     const dir = `worlds/${game.world.id}/${MODULE_ID}`;
     try {
       await FP.createDirectory("data", dir, {});
-    } catch ( err ) { /* already there */ }
+    } catch ( err ) { }
     this.setSaveState("Consolidando...");
     const blob = await new Promise(resolve => this.mv.paint.canvas.toBlob(resolve, "image/webp", 0.92));
     if ( !blob ) throw new Error("o navegador não gerou a imagem da pintura");
@@ -465,7 +448,6 @@ export class MapApp extends ApplicationV2 {
     ui.notifications.info(`${MODULE_TITLE}: pintura consolidada em ${path}.`);
   }
 
-  /** A setting changed somewhere (this client's own saves come back too and are skipped). */
   onRemote(key) {
     if ( key === "mapa" ) {
       const incoming = getMap();
@@ -487,7 +469,7 @@ export class MapApp extends ApplicationV2 {
   savePrefs() {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs));
-    } catch ( err ) { /* private mode */ }
+    } catch ( err ) { }
   }
 
   rememberColor(c) {
@@ -495,10 +477,6 @@ export class MapApp extends ApplicationV2 {
     this.prefs.recent = [c, ...this.prefs.recent.filter(x => x !== c)].slice(0, 10);
     this.savePrefs();
   }
-
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Events                                                                                           */
-  /* ---------------------------------------------------------------------------------------------- */
 
   bindEvents() {
     const s = this.shell;
@@ -736,7 +714,6 @@ export class MapApp extends ApplicationV2 {
     }
   }
 
-  /** Fields of the side panel. `live` = while typing or sliding (input), else the final change. */
   onField(ev, live) {
     const el = ev.target;
     if ( el.dataset?.act === "places-filter" ) {
@@ -752,7 +729,6 @@ export class MapApp extends ApplicationV2 {
         ? `${Math.round(Number(el.value) * 100)}%` : (/rot$/.test(f) ? `${el.value}°` : el.value);
     }
     if ( el.type === "radio" && !el.checked ) return;
-    /* text fields save on input but only re-render the panel on change */
     const structural = !live && (el.tagName === "SELECT" || el.type === "checkbox" || el.type === "radio");
     this.applyField(f, readValue(el), live);
     if ( structural ) this.renderPanel();
@@ -884,10 +860,6 @@ export class MapApp extends ApplicationV2 {
     return doc.sheet?.render({ force: true });
   }
 
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Keyboard                                                                                         */
-  /* ---------------------------------------------------------------------------------------------- */
-
   onKeyDown(ev) {
     const t = ev.target;
     if ( t.closest?.("input, textarea, select, [contenteditable]") ) return;
@@ -895,6 +867,17 @@ export class MapApp extends ApplicationV2 {
     const ctrl = ev.ctrlKey || ev.metaKey;
     let handled = true;
     const key = ev.key;
+    const press = key === "Enter" || key === " ";
+    if ( press && t.matches?.(".mf-places li") ) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      t.click();
+      return;
+    }
+    if ( press && t.closest?.("button, summary, a")?.matches(":focus-visible") ) {
+      ev.stopPropagation();
+      return;
+    }
     if ( ev.code === "Space" ) this.keysDown.add("Space");
     else if ( ctrl && (key === "z" || key === "Z") && !ev.shiftKey ) this.undo();
     else if ( ctrl && (key === "y" || ((key === "z" || key === "Z") && ev.shiftKey)) ) this.redo();
@@ -965,10 +948,6 @@ export class MapApp extends ApplicationV2 {
     }
   }
 
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Pointer                                                                                          */
-  /* ---------------------------------------------------------------------------------------------- */
-
   onWheel(ev) {
     ev.preventDefault();
     const factor = Math.exp(-Math.sign(ev.deltaY) * Math.min(120, Math.abs(ev.deltaY)) * 0.0022);
@@ -1027,7 +1006,7 @@ export class MapApp extends ApplicationV2 {
     this.drag = { ...drag, pointerId: ev.pointerId };
     try {
       this.mv.root.setPointerCapture(ev.pointerId);
-    } catch ( err ) { /* synthetic events */ }
+    } catch ( err ) { }
   }
 
   onPointerMove(ev) {
@@ -1106,7 +1085,7 @@ export class MapApp extends ApplicationV2 {
     this.drag = null;
     try {
       this.mv.root.releasePointerCapture(ev.pointerId);
-    } catch ( err ) { /* not captured */ }
+    } catch ( err ) { }
     if ( !d ) return;
     const [x, y] = this.mv.toMap(ev.clientX, ev.clientY);
     switch ( d.kind ) {
@@ -1147,6 +1126,7 @@ export class MapApp extends ApplicationV2 {
         break;
       case "fxsize":
         this.flushCommit();
+        this.renderPanel();
         this.selection = new Set([d.id]);
         break;
       case "ruler":
@@ -1215,13 +1195,11 @@ export class MapApp extends ApplicationV2 {
     }
   }
 
-  /** A click on a place in view mode: open its diary, or show its note. */
   activateObject(o, ev) {
     if ( o.link ) return this.openLink(o.link).catch(err => reportError(err, "abrir diário"));
     this.mv.showTip(o, ev.clientX, ev.clientY, { gm: game.user.isGM });
   }
 
-  /* commits during drags are batched per frame */
   scheduleCommit() {
     this.mv.setMap(this.mapData, { gm: true, showHidden: this.editing, selection: this.selection });
     this.renderSel();
@@ -1237,10 +1215,6 @@ export class MapApp extends ApplicationV2 {
     this.commitTimer = null;
     this.commitMap();
   }
-
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Select tool                                                                                      */
-  /* ---------------------------------------------------------------------------------------------- */
 
   selectDown(ev, x, y) {
     const handle = ev.target.closest?.("[data-handle]");
@@ -1380,10 +1354,6 @@ export class MapApp extends ApplicationV2 {
     this.commitMap();
   }
 
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Paint tools                                                                                      */
-  /* ---------------------------------------------------------------------------------------------- */
-
   bucketClick(x, y, pick) {
     const id = this.mv.hitLand(x, y);
     const t = themeOf(this.mapData);
@@ -1436,10 +1406,6 @@ export class MapApp extends ApplicationV2 {
     this.renderChrome();
   }
 
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Placing things                                                                                   */
-  /* ---------------------------------------------------------------------------------------------- */
-
   placeStamp(x, y) {
     const p = this.prefs.stamp;
     const meta = STAMPS[p.key];
@@ -1483,10 +1449,6 @@ export class MapApp extends ApplicationV2 {
     this.mapData.objects.push(o);
     return o;
   }
-
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Routes and regions                                                                               */
-  /* ---------------------------------------------------------------------------------------------- */
 
   draftDown(ev, x, y, tool) {
     if ( !this.draft || this.draft.type !== tool ) this.draft = { type: tool, pts: [[x, y]], cursor: [x, y] };
@@ -1536,7 +1498,6 @@ export class MapApp extends ApplicationV2 {
       });
     }
     if ( !o ) return;
-    /* regions go under everything else so stamps stay clickable */
     if ( o.type === "region" ) this.mapData.objects.unshift(o);
     else this.mapData.objects.push(o);
     this.selection = new Set([o.id]);
@@ -1551,10 +1512,6 @@ export class MapApp extends ApplicationV2 {
     this.draft = null;
     this.mv?.setDraft("");
   }
-
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Ruler                                                                                            */
-  /* ---------------------------------------------------------------------------------------------- */
 
   rulerDown(x, y, ev) {
     if ( !this.ruler || this.ruler.done ) this.ruler = { pts: [[x, y], [x, y]], done: false };
@@ -1596,10 +1553,6 @@ export class MapApp extends ApplicationV2 {
     this.ruler = null;
     this.mv?.setRuler(null);
   }
-
-  /* ---------------------------------------------------------------------------------------------- */
-  /* Drop documents on the map or on the link field                                                  */
-  /* ---------------------------------------------------------------------------------------------- */
 
   async onDrop(ev) {
     if ( !this.editing ) return;

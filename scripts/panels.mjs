@@ -1,8 +1,3 @@
-/**
- * Mapa-mundi-FU: HTML of the side panel (tool options, inspector, map settings, places list).
- * Fields carry data-f="scope:path": p = tool preferences, o = selected objects, m = the map.
- * data-type: num | bool | str | nstr (empty = null) | color | ncolor (empty = null).
- */
 import { CELL, escapeHTML } from "./constants.mjs";
 import {
   AREA_FX, DECOR, ELEMENTS, LABEL_FX, PALETTE, REGION_BORDERS, REGION_PATTERNS, ROUTE_STYLES, STAMPS, STAMP_CATEGORIES, STAMP_FX,
@@ -18,18 +13,18 @@ const h = escapeHTML;
 const pct = v => `${Math.round(v * 100)}%`;
 
 export const TOOLS = {
-  select: { label: "Selecionar e mover", icon: "fa-solid fa-arrow-pointer", key: "V" },
-  pan: { label: "Mover a vista", icon: "fa-solid fa-hand", key: "H" },
-  bucket: { label: "Balde: colorir terras e mar", icon: "fa-solid fa-fill-drip", key: "B" },
-  brush: { label: "Pincel", icon: "fa-solid fa-paintbrush", key: "P" },
-  texture: { label: "Pincel de textura", icon: "fa-solid fa-tree", key: "T" },
-  eraser: { label: "Borracha", icon: "fa-solid fa-eraser", key: "E" },
-  stamp: { label: "Carimbos (montanhas, árvores, monstros...)", icon: "fa-solid fa-stamp", key: "S" },
-  label: { label: "Nomes", icon: "fa-solid fa-font", key: "N" },
-  fx: { label: "Efeitos e mana latente", icon: "fa-solid fa-wand-magic-sparkles", key: "F" },
-  route: { label: "Rotas, rios e fronteiras", icon: "fa-solid fa-route", key: "R" },
-  region: { label: "Regiões e reinos", icon: "fa-solid fa-draw-polygon", key: "G" },
-  ruler: { label: "Medir dias de viagem", icon: "fa-solid fa-ruler", key: "M" }
+  select: { label: "Selecionar e mover", icon: "mmfu-ic mmfu-ic-cursor", key: "V" },
+  pan: { label: "Mover a vista", icon: "mmfu-ic mmfu-ic-hand", key: "H" },
+  bucket: { label: "Balde: colorir terras e mar", icon: "mmfu-ic mmfu-ic-paint-bucket", key: "B" },
+  brush: { label: "Pincel", icon: "mmfu-ic mmfu-ic-paintbrush", key: "P" },
+  texture: { label: "Pincel de textura", icon: "mmfu-ic mmfu-ic-tree", key: "T" },
+  eraser: { label: "Borracha", icon: "mmfu-ic mmfu-ic-eraser", key: "E" },
+  stamp: { label: "Carimbos (montanhas, árvores, monstros...)", icon: "mmfu-ic mmfu-ic-stamp", key: "S" },
+  label: { label: "Nomes", icon: "mmfu-ic mmfu-ic-type", key: "N" },
+  fx: { label: "Efeitos e mana latente", icon: "mmfu-ic mmfu-ic-wand", key: "F" },
+  route: { label: "Rotas, rios e fronteiras", icon: "mmfu-ic mmfu-ic-route", key: "R" },
+  region: { label: "Regiões e reinos", icon: "mmfu-ic mmfu-ic-vector-polygon", key: "G" },
+  ruler: { label: "Medir dias de viagem", icon: "mmfu-ic mmfu-ic-ruler", key: "M" }
 };
 
 export const HINTS = {
@@ -47,10 +42,6 @@ export const HINTS = {
   ruler: "Arraste para medir, ou clique ponto a ponto e termine com duplo clique. Esc limpa.",
   view: "Arraste para mover, roda para aproximar. Passe o mouse nos lugares; duplo clique faz um sinal para todos."
 };
-
-/* ---------------------------------------------------------------------------------------------- */
-/* Field helpers                                                                                    */
-/* ---------------------------------------------------------------------------------------------- */
 
 export function range(label, f, value, min, max, step = 1, fmt = v => v) {
   return `<label class="mf-row mf-range"><span>${h(label)}</span><input type="range" data-f="${f}" data-type="num" min="${min}" max="${max}" step="${step}" value="${value}">`
@@ -75,7 +66,7 @@ export function text(label, f, value, { placeholder = "", area = false, rows = 3
 export function colorField(label, f, value, { nullable = false, fallback = "#000000" } = {}) {
   const v = value ?? fallback;
   return `<label class="mf-row mf-color"><span>${h(label)}</span><input type="color" data-f="${f}" data-type="${nullable ? "ncolor" : "color"}" value="${h(v)}">`
-    + (nullable ? `<button type="button" class="mf-mini${value ? "" : " is-off"}" data-act="reset-field" data-target="${f}" data-tooltip="Voltar à cor padrão"><i class="fa-solid fa-rotate-left"></i></button>` : "")
+    + (nullable ? `<button type="button" class="mf-mini${value ? "" : " is-off"}" data-act="reset-field" data-target="${f}" data-tooltip="Voltar à cor padrão"><i class="mmfu-ic mmfu-ic-rotate-ccw"></i></button>` : "")
     + `</label>`;
 }
 
@@ -88,7 +79,6 @@ function section(title, body, { open = true, cls = "" } = {}) {
   return `<details class="mf-sec ${cls}"${open ? " open" : ""}><summary>${h(title)}</summary><div class="mf-sec-body">${body}</div></details>`;
 }
 
-/** Colour palette: clicking a swatch sets `f`. */
 export function palette(f, current, recent = []) {
   const sw = ([name, c]) => `<button type="button" class="mf-sw${c === current ? " is-on" : ""}" style="--sw:${c}" data-act="swatch" data-target="${f}" data-color="${c}" data-tooltip="${h(name)}"></button>`;
   const rec = recent.length ? `<div class="mf-recent"><span>Recentes</span>${recent.map(c => sw(["Recente", c])).join("")}</div>` : "";
@@ -98,10 +88,6 @@ export function palette(f, current, recent = []) {
 
 const clipField = (f, value) => select("Onde pinta", f, value, { a: "Em todo lugar", l: "Só na terra", s: "Só no mar" });
 
-/* ---------------------------------------------------------------------------------------------- */
-/* Tool panels                                                                                      */
-/* ---------------------------------------------------------------------------------------------- */
-
 export function toolPanel(app) {
   const p = app.prefs;
   const tool = app.ed.tool;
@@ -109,15 +95,15 @@ export function toolPanel(app) {
   switch ( tool ) {
     case "bucket":
       return title + palette("p:color", p.color, p.recent)
-        + `<div class="mf-actions"><button type="button" data-act="lands-reset"><i class="fa-solid fa-rotate-left"></i> Cores originais das terras</button>`
-        + `<button type="button" data-act="sea-reset"><i class="fa-solid fa-water"></i> Cor original do mar</button></div>`;
+        + `<div class="mf-actions"><button type="button" data-act="lands-reset"><i class="mmfu-ic mmfu-ic-rotate-ccw"></i> Cores originais das terras</button>`
+        + `<button type="button" data-act="sea-reset"><i class="mmfu-ic mmfu-ic-waves"></i> Cor original do mar</button></div>`;
     case "brush":
       return title + palette("p:color", p.color, p.recent)
         + range("Tamanho", "p:brush.size", p.brush.size, 2, 300, 1)
         + range("Opacidade", "p:brush.opacity", p.brush.opacity, 0.05, 1, 0.05, pct)
         + range("Suavidade", "p:brush.soft", p.brush.soft, 0, 1, 0.05, pct)
         + clipField("p:brush.clip", p.brush.clip)
-        + `<div class="mf-actions"><button type="button" class="mf-danger" data-act="paint-clear"><i class="fa-solid fa-trash"></i> Limpar toda a pintura</button></div>`;
+        + `<div class="mf-actions"><button type="button" class="mf-danger" data-act="paint-clear"><i class="mmfu-ic mmfu-ic-trash"></i> Limpar toda a pintura</button></div>`;
     case "texture": {
       const tex = Object.entries(TEXTURES).map(([k, label]) => `<button type="button" class="mf-tex${k === p.texture.key ? " is-on" : ""}" data-act="pick-texture" data-key="${k}" data-tooltip="${h(label)}" style="background-image:url(${texturePreview(k, p.color)})"></button>`).join("");
       return title + `<div class="mf-texgrid">${tex}</div>` + palette("p:color", p.color, p.recent)
@@ -127,7 +113,7 @@ export function toolPanel(app) {
     }
     case "eraser":
       return title + range("Tamanho", "p:eraser.size", p.eraser.size, 4, 400, 1) + clipField("p:eraser.clip", p.eraser.clip)
-        + `<div class="mf-actions"><button type="button" class="mf-danger" data-act="paint-clear"><i class="fa-solid fa-trash"></i> Limpar toda a pintura</button></div>`;
+        + `<div class="mf-actions"><button type="button" class="mf-danger" data-act="paint-clear"><i class="mmfu-ic mmfu-ic-trash"></i> Limpar toda a pintura</button></div>`;
     case "stamp": {
       const cats = Object.entries(STAMP_CATEGORIES).map(([k, label]) => `<button type="button" class="mf-cat${k === p.stamp.cat ? " is-on" : ""}" data-act="stamp-cat" data-key="${k}">${h(label)}</button>`).join("");
       const meta = STAMPS[p.stamp.key];
@@ -180,7 +166,7 @@ export function toolPanel(app) {
         + range("Espessura", "p:route.width", p.route.width ?? ROUTE_STYLES[p.route.style].width, 1, 40, 1)
         + check("Seta no fim", "p:route.arrow", p.route.arrow) + check("Curvas suaves", "p:route.smooth", p.route.smooth)
         + check("Colocar escondida dos jogadores", "p:route.hidden", p.route.hidden)
-        + (app.draft ? `<div class="mf-actions"><button type="button" data-act="draft-finish"><i class="fa-solid fa-check"></i> Terminar</button><button type="button" data-act="draft-cancel"><i class="fa-solid fa-xmark"></i> Cancelar</button></div>` : "");
+        + (app.draft ? `<div class="mf-actions"><button type="button" data-act="draft-finish"><i class="mmfu-ic mmfu-ic-check"></i> Terminar</button><button type="button" data-act="draft-cancel"><i class="mmfu-ic mmfu-ic-x"></i> Cancelar</button></div>` : "");
     case "region":
       return title + palette("p:region.color", p.region.color, p.recent)
         + range("Opacidade do preenchimento", "p:region.opacity", p.region.opacity, 0, 1, 0.05, pct)
@@ -188,7 +174,7 @@ export function toolPanel(app) {
         + select("Borda", "p:region.border", p.region.border, REGION_BORDERS)
         + select("Ameaça de viagem", "p:region.threat", p.region.threat ?? "", threatOptions(), { type: "nstr" })
         + check("Colocar escondida dos jogadores", "p:region.hidden", p.region.hidden)
-        + (app.draft ? `<div class="mf-actions"><button type="button" data-act="draft-finish"><i class="fa-solid fa-check"></i> Fechar região</button><button type="button" data-act="draft-cancel"><i class="fa-solid fa-xmark"></i> Cancelar</button></div>` : "");
+        + (app.draft ? `<div class="mf-actions"><button type="button" data-act="draft-finish"><i class="mmfu-ic mmfu-ic-check"></i> Fechar região</button><button type="button" data-act="draft-cancel"><i class="mmfu-ic mmfu-ic-x"></i> Cancelar</button></div>` : "");
     case "ruler":
       return title + `<p class="mf-hint">No mapa, 1 dia de viagem = ${h(String(app.mapData.style.dayCells).replace(".", ","))} quadrado(s) da grade (${Math.round(CELL * app.mapData.style.dayCells)} unidades). O mestre muda isso em Mapa &gt; Viagem.</p>`
         + `<p class="mf-hint">A régua mostra a maior ameaça das regiões que cruza (Livro Básico p. 106: Mínimo d6, Baixo d8, Médio d10, Alto d12, Muito alto d20).</p>`;
@@ -209,20 +195,16 @@ function fontSelect(f, value) {
   return select("Fonte", f, value, Object.fromEntries(fonts.map(x => [x, x])));
 }
 
-/* ---------------------------------------------------------------------------------------------- */
-/* Inspector                                                                                        */
-/* ---------------------------------------------------------------------------------------------- */
-
 export function inspector(app, objs) {
   if ( objs.length > 1 ) {
     const hidden = objs.every(o => o.hidden);
-    return `<div class="mf-tooltitle"><i class="fa-solid fa-layer-group"></i> ${objs.length} selecionados</div>`
+    return `<div class="mf-tooltitle"><i class="mmfu-ic mmfu-ic-layers"></i> ${objs.length} selecionados</div>`
       + `<div class="mf-actions mf-wrap">`
-      + `<button type="button" data-act="obj-hide"><i class="fa-solid ${hidden ? "fa-eye" : "fa-eye-slash"}"></i> ${hidden ? "Revelar" : "Esconder"}</button>`
-      + `<button type="button" data-act="obj-dup"><i class="fa-solid fa-clone"></i> Duplicar</button>`
-      + `<button type="button" data-act="obj-front"><i class="fa-solid fa-arrow-up"></i> Frente</button>`
-      + `<button type="button" data-act="obj-back"><i class="fa-solid fa-arrow-down"></i> Trás</button>`
-      + `<button type="button" class="mf-danger" data-act="obj-delete"><i class="fa-solid fa-trash"></i> Excluir</button></div>`;
+      + `<button type="button" data-act="obj-hide"><i class="mmfu-ic ${hidden ? "mmfu-ic-eye" : "mmfu-ic-eye-off"}"></i> ${hidden ? "Revelar" : "Esconder"}</button>`
+      + `<button type="button" data-act="obj-dup"><i class="mmfu-ic mmfu-ic-copy"></i> Duplicar</button>`
+      + `<button type="button" data-act="obj-front"><i class="mmfu-ic mmfu-ic-arrow-up"></i> Frente</button>`
+      + `<button type="button" data-act="obj-back"><i class="mmfu-ic mmfu-ic-arrow-down"></i> Trás</button>`
+      + `<button type="button" class="mf-danger" data-act="obj-delete"><i class="mmfu-ic mmfu-ic-trash"></i> Excluir</button></div>`;
   }
   const o = objs[0];
   let head = "", body = "";
@@ -233,7 +215,7 @@ export function inspector(app, objs) {
       for ( const [cat, label] of Object.entries(STAMP_CATEGORIES) ) {
         for ( const [k, m] of Object.entries(STAMPS) ) if ( m.cat === cat ) opts[k] = `${label}: ${m.label}`;
       }
-      head = `<i class="fa-solid fa-stamp"></i> ${h(meta.label)}`;
+      head = `<i class="mmfu-ic mmfu-ic-stamp"></i> ${h(meta.label)}`;
       body = select("Carimbo", "o:key", o.key, opts)
         + range("Tamanho", "o:size", o.size, 12, 600, 1) + range("Giro", "o:rot", o.rot, -180, 180, 1, v => `${v}°`)
         + check("Espelhar", "o:flip", o.flip)
@@ -248,8 +230,8 @@ export function inspector(app, objs) {
       break;
     }
     case "label":
-      head = `<i class="fa-solid fa-font"></i> Nome`;
-      body = text("Texto", "o:text", o.text, { act: `<button type="button" class="mf-mini" data-act="obj-randname" data-tooltip="Sortear um nome"><i class="fa-solid fa-dice"></i></button>` })
+      head = `<i class="mmfu-ic mmfu-ic-type"></i> Nome`;
+      body = text("Texto", "o:text", o.text, { act: `<button type="button" class="mf-mini" data-act="obj-randname" data-tooltip="Sortear um nome"><i class="mmfu-ic mmfu-ic-dice"></i></button>` })
         + fontSelect("o:font", o.font)
         + range("Tamanho", "o:size", o.size, 8, 400, 1)
         + colorField("Cor", "o:color", o.color) + colorField("Contorno", "o:outline", o.outline)
@@ -269,7 +251,7 @@ export function inspector(app, objs) {
         + check("Mostrar ícone", "o:showIcon", o.showIcon);
       break;
     case "route":
-      head = `<i class="fa-solid fa-route"></i> ${h(ROUTE_STYLES[o.style].label)}`;
+      head = `<i class="mmfu-ic mmfu-ic-route"></i> ${h(ROUTE_STYLES[o.style].label)}`;
       body = select("Tipo", "o:style", o.style, Object.fromEntries(Object.entries(ROUTE_STYLES).map(([k, m]) => [k, m.label])))
         + colorField("Cor", "o:color", o.color) + range("Espessura", "o:width", o.width, 1, 60, 1)
         + check("Curvas suaves", "o:smooth", o.smooth) + check("Seta no fim", "o:arrow", o.arrow) + check("Animada", "o:animated", o.animated)
@@ -277,7 +259,7 @@ export function inspector(app, objs) {
         + `<p class="mf-hint">Arraste os quadradinhos para mudar o traçado; os círculos do meio criam pontos novos; Alt+clique num ponto o apaga.</p>`;
       break;
     case "region":
-      head = `<i class="fa-solid fa-draw-polygon"></i> Região`;
+      head = `<i class="mmfu-ic mmfu-ic-vector-polygon"></i> Região`;
       body = palette("o:color", o.color, app.prefs.recent)
         + range("Opacidade do preenchimento", "o:opacity", o.opacity, 0, 1, 0.05, pct)
         + select("Preenchimento", "o:pattern", o.pattern, REGION_PATTERNS) + select("Borda", "o:border", o.border, REGION_BORDERS)
@@ -290,27 +272,23 @@ export function inspector(app, objs) {
   const common = section("Nome, notas e diário",
     text(o.type === "label" ? "Nome para a lista de lugares" : "Nome", "o:name", o.name, {
       placeholder: o.type === "label" ? "Opcional" : "",
-      act: o.type === "label" ? "" : `<button type="button" class="mf-mini" data-act="obj-randname" data-field="name" data-tooltip="Sortear um nome"><i class="fa-solid fa-dice"></i></button>`
+      act: o.type === "label" ? "" : `<button type="button" class="mf-mini" data-act="obj-randname" data-field="name" data-tooltip="Sortear um nome"><i class="mmfu-ic mmfu-ic-dice"></i></button>`
     })
     + text("Nota (todos veem)", "o:note", o.note, { area: true })
     + text("Nota do mestre", "o:gmNote", o.gmNote, { area: true, placeholder: "Só o mestre vê" })
     + `<div class="mf-row mf-link" data-drop="link"><span>Diário ligado</span><div class="mf-linkbox">${o.link ? `<code>${h(o.link)}</code>` : `<em>Arraste aqui um diário, página, ator, item ou cena</em>`}</div>`
-    + (o.link ? `<button type="button" class="mf-mini" data-act="obj-openlink" data-tooltip="Abrir"><i class="fa-solid fa-book-open"></i></button><button type="button" class="mf-mini" data-act="obj-unlink" data-tooltip="Desligar"><i class="fa-solid fa-link-slash"></i></button>` : "")
+    + (o.link ? `<button type="button" class="mf-mini" data-act="obj-openlink" data-tooltip="Abrir"><i class="mmfu-ic mmfu-ic-book-open"></i></button><button type="button" class="mf-mini" data-act="obj-unlink" data-tooltip="Desligar"><i class="mmfu-ic mmfu-ic-unlink"></i></button>` : "")
     + `</div>`);
   const actions = `<div class="mf-actions mf-wrap">`
-    + `<button type="button" data-act="obj-hide" class="${o.hidden ? "is-warn" : ""}"><i class="fa-solid ${o.hidden ? "fa-eye" : "fa-eye-slash"}"></i> ${o.hidden ? "Revelar aos jogadores" : "Esconder dos jogadores"}</button>`
-    + `<button type="button" data-act="obj-dup"><i class="fa-solid fa-clone"></i> Duplicar</button>`
-    + `<button type="button" data-act="obj-front"><i class="fa-solid fa-arrow-up"></i> Frente</button>`
-    + `<button type="button" data-act="obj-back"><i class="fa-solid fa-arrow-down"></i> Trás</button>`
-    + `<button type="button" data-act="obj-chat"><i class="fa-solid fa-comment"></i> Chat</button>`
-    + `<button type="button" data-act="obj-focusall"><i class="fa-solid fa-bullseye"></i> Mostrar a todos</button>`
-    + `<button type="button" class="mf-danger" data-act="obj-delete"><i class="fa-solid fa-trash"></i> Excluir</button></div>`;
+    + `<button type="button" data-act="obj-hide" class="${o.hidden ? "is-warn" : ""}"><i class="mmfu-ic ${o.hidden ? "mmfu-ic-eye" : "mmfu-ic-eye-off"}"></i> ${o.hidden ? "Revelar aos jogadores" : "Esconder dos jogadores"}</button>`
+    + `<button type="button" data-act="obj-dup"><i class="mmfu-ic mmfu-ic-copy"></i> Duplicar</button>`
+    + `<button type="button" data-act="obj-front"><i class="mmfu-ic mmfu-ic-arrow-up"></i> Frente</button>`
+    + `<button type="button" data-act="obj-back"><i class="mmfu-ic mmfu-ic-arrow-down"></i> Trás</button>`
+    + `<button type="button" data-act="obj-chat"><i class="mmfu-ic mmfu-ic-message-circle"></i> Chat</button>`
+    + `<button type="button" data-act="obj-focusall"><i class="mmfu-ic mmfu-ic-target"></i> Mostrar a todos</button>`
+    + `<button type="button" class="mf-danger" data-act="obj-delete"><i class="mmfu-ic mmfu-ic-trash"></i> Excluir</button></div>`;
   return `<div class="mf-tooltitle">${head}${o.hidden ? ` <span class="mf-badge">escondido</span>` : ""}</div>${actions}${body}${common}`;
 }
-
-/* ---------------------------------------------------------------------------------------------- */
-/* Map settings                                                                                     */
-/* ---------------------------------------------------------------------------------------------- */
 
 export function mapPanel(app) {
   const m = app.mapData;
@@ -323,10 +301,10 @@ export function mapPanel(app) {
       + range("Litoral recortado", "m:base.gen.rough", b.gen.rough, 0, 1, 0.05, pct)
       + range("Ilhas pequenas", "m:base.gen.islands", b.gen.islands, 0, 1, 0.05, pct)
       + number("Semente", "m:base.seed", b.seed, 1, 2147483647, 1)
-      + `<div class="mf-actions"><button type="button" data-act="gen-new"><i class="fa-solid fa-dice"></i> Sortear outro mundo</button></div>`;
+      + `<div class="mf-actions"><button type="button" data-act="gen-new"><i class="mmfu-ic mmfu-ic-dice"></i> Sortear outro mundo</button></div>`;
   }
   else if ( b.kind === "imagem" ) {
-    baseExtra = text("Imagem", "m:base.image", b.image, { placeholder: "caminho/da/imagem.webp", act: `<button type="button" class="mf-mini" data-act="pick-image" data-tooltip="Escolher arquivo"><i class="fa-solid fa-folder-open"></i></button>` })
+    baseExtra = text("Imagem", "m:base.image", b.image, { placeholder: "caminho/da/imagem.webp", act: `<button type="button" class="mf-mini" data-act="pick-image" data-tooltip="Escolher arquivo"><i class="mmfu-ic mmfu-ic-folder-open"></i></button>` })
       + select("Encaixe", "m:base.imageFit", b.imageFit, { cover: "Preencher (corta as sobras)", contain: "Inteira (sobra mar)", stretch: "Esticar" })
       + `<p class="mf-hint">Com imagem própria não há terras para o balde nem recorte \"só na terra\" no pincel.</p>`;
   }
@@ -347,28 +325,24 @@ export function mapPanel(app) {
     + section("Viagem", number("Quadrados por dia de viagem", "m:style.dayCells", m.style.dayCells, 0.25, 20, 0.25)
       + `<p class="mf-hint">O Livro Básico (p. 149) pede que o grupo defina quanto vale um dia de Viagem no mapa. A escala e a régua seguem este valor.</p>`)
     + section("Pintura", `<p class="mf-hint">${app.paintData.strokes.length} pinceladas${app.paintData.image ? " + pintura consolidada" : ""}, cerca de ${Math.max(1, Math.round(JSON.stringify(app.paintData).length / 1024))} KB. Cada salvamento envia a pintura inteira a todos; acima de uns 600 KB, consolide.</p>`
-      + `<div class="mf-actions mf-wrap"><button type="button" data-act="paint-consolidate"${app.paintData.strokes.length ? "" : " disabled"}><i class="fa-solid fa-layer-group"></i> Consolidar pintura</button></div>`)
+      + `<div class="mf-actions mf-wrap"><button type="button" data-act="paint-consolidate"${app.paintData.strokes.length ? "" : " disabled"}><i class="mmfu-ic mmfu-ic-layers"></i> Consolidar pintura</button></div>`)
     + section("Recomeçar", `<div class="mf-actions mf-wrap">`
-      + `<button type="button" class="mf-danger" data-act="paint-clear"><i class="fa-solid fa-paintbrush"></i> Limpar pintura</button>`
-      + `<button type="button" class="mf-danger" data-act="objects-clear"><i class="fa-solid fa-stamp"></i> Remover carimbos, nomes e efeitos</button>`
-      + `<button type="button" class="mf-danger" data-act="map-reset"><i class="fa-solid fa-bomb"></i> Mapa novo em folha</button></div>`, { open: false });
+      + `<button type="button" class="mf-danger" data-act="paint-clear"><i class="mmfu-ic mmfu-ic-paintbrush"></i> Limpar pintura</button>`
+      + `<button type="button" class="mf-danger" data-act="objects-clear"><i class="mmfu-ic mmfu-ic-stamp"></i> Remover carimbos, nomes e efeitos</button>`
+      + `<button type="button" class="mf-danger" data-act="map-reset"><i class="mmfu-ic mmfu-ic-radiation"></i> Mapa novo em folha</button></div>`, { open: false });
 }
-
-/* ---------------------------------------------------------------------------------------------- */
-/* Places                                                                                           */
-/* ---------------------------------------------------------------------------------------------- */
 
 export function placesPanel(app, objects, query = "") {
   const items = objects.map(o => {
     const name = o.type === "label" ? (o.name || o.text) : o.name;
     if ( !name ) return null;
-    const icon = o.type === "stamp" ? "fa-solid fa-location-dot" : o.type === "label" ? "fa-solid fa-font" : o.type === "fx" ? "fa-solid fa-wand-magic-sparkles"
-      : o.type === "route" ? "fa-solid fa-route" : "fa-solid fa-draw-polygon";
+    const icon = o.type === "stamp" ? "mmfu-ic mmfu-ic-map-pin" : o.type === "label" ? "mmfu-ic mmfu-ic-type" : o.type === "fx" ? "mmfu-ic mmfu-ic-wand"
+      : o.type === "route" ? "mmfu-ic mmfu-ic-route" : "mmfu-ic mmfu-ic-vector-polygon";
     const sub = o.type === "stamp" ? STAMPS[o.key]?.label : o.type === "region" && o.threat ? `Ameaça: ${THREATS[o.threat].label} (d${THREATS[o.threat].die})` : "";
     return { o, name, icon, sub };
   }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  const list = items.map(({ o, name, icon, sub }) => `<li data-act="place-go" data-id="${o.id}" data-search="${h(name.toLowerCase())}"${o.hidden ? ` class="is-hidden"` : ""}>`
-    + `<i class="${icon}"></i><span class="pl-name">${h(name)}</span>${sub ? `<span class="pl-sub">${h(sub)}</span>` : ""}${o.link ? `<i class="fa-solid fa-book-open pl-link"></i>` : ""}</li>`).join("");
+  const list = items.map(({ o, name, icon, sub }) => `<li role="button" tabindex="0" data-act="place-go" data-id="${o.id}" data-search="${h(name.toLowerCase())}"${o.hidden ? ` class="is-hidden"` : ""}>`
+    + `<i class="${icon}"></i><span class="pl-name">${h(name)}</span>${sub ? `<span class="pl-sub">${h(sub)}</span>` : ""}${o.link ? `<i class="mmfu-ic mmfu-ic-book-open pl-link"></i>` : ""}</li>`).join("");
   return `<input type="search" class="mf-search" data-act="places-filter" placeholder="Procurar lugar..." value="${h(query)}">`
     + (items.length ? `<ul class="mf-places">${list}</ul>` : `<p class="mf-hint">Nenhum lugar com nome ainda.${game.user.isGM ? " Dê nome a carimbos, regiões e rotas para que apareçam aqui." : ""}</p>`);
 }

@@ -1,9 +1,4 @@
-/**
- * Mapa-mundi-FU: the World Sheet (page 1 of the Fabula Ultima World Sheets). Everybody reads it;
- * the GM writes it and can hide any part from the players. Inspiration tables paraphrase
- * the Livro Básico (p. 150-151).
- */
-import { MODULE_ID, MODULE_TITLE, escapeHTML, uid } from "./constants.mjs";
+import { MODULE_ID, MODULE_TITLE, escapeHTML, uid, labelButtons } from "./constants.mjs";
 import { SHEET_FIELDS, getMap, getSheet, hasPending, normalizeMap, normalizeSheet, saveMap, saveSheet } from "./store.mjs";
 import { generateName } from "./names.mjs";
 import { guard, reportError } from "./errors.mjs";
@@ -12,7 +7,6 @@ const { ApplicationV2 } = foundry.applications.api;
 const APP_ID = `${MODULE_ID}-ficha`;
 const h = escapeHTML;
 
-/* Paraphrases of the Livro Básico world creation tables (p. 150-151). */
 const MAGIC = [
   "A tecnomagia desequilibra a natureza.", "Quem usa magia carrega uma marca no corpo.", "A magia passa de geração em geração, pelo sangue.",
   "A magia surgiu há pouco tempo.", "Os povos antigos viviam em paz com as criaturas mágicas.", "Toda a magia nasce de um único lugar sagrado.",
@@ -45,7 +39,7 @@ export class WorldSheetApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: APP_ID,
     classes: ["mapa-mundi-fu", "mmfu-sheet-app"],
-    window: { title: "Ficha do mundo", icon: "fa-solid fa-scroll", resizable: true },
+    window: { title: "Ficha do mundo", icon: "mmfu-ic mmfu-ic-scroll", resizable: true },
     position: { width: 980, height: 760 }
   };
 
@@ -60,7 +54,6 @@ export class WorldSheetApp extends ApplicationV2 {
     return app;
   }
 
-  /** Stored data changed: redraw, unless the GM is typing here or still has edits waiting to be saved. */
   static refresh() {
     const app = foundry.applications.instances.get(APP_ID);
     if ( !app?.root || app.typing ) return;
@@ -100,33 +93,32 @@ export class WorldSheetApp extends ApplicationV2 {
     if ( result.parentElement !== content ) content.replaceChildren(result);
   }
 
-  /** Draw the sheet (this.sheet holds the latest data, local edits included). */
   paint() {
     const s = this.sheet;
     const gm = this.asGM;
     const world = getMap().info.world;
     const field = (k, label) => {
       if ( !gm && s.hidden[k] ) return "";
-      const roll = gm && ROLLS[k] ? `<button type="button" class="mf-mini" data-act="roll" data-key="${k}" data-tooltip="Inspiração (Livro Básico p. ${k === "shape" ? 149 : 150 - (k === "magic" ? 0 : -1)})"><i class="fa-solid fa-dice-d20"></i></button>` : "";
-      const eye = gm ? `<button type="button" class="mf-mini${s.hidden[k] ? " is-warn" : ""}" data-act="hide" data-key="${k}" data-tooltip="${s.hidden[k] ? "Escondido dos jogadores" : "Visível para os jogadores"}"><i class="fa-solid ${s.hidden[k] ? "fa-eye-slash" : "fa-eye"}"></i></button>` : "";
+      const roll = gm && ROLLS[k] ? `<button type="button" class="mf-mini" data-act="roll" data-key="${k}" data-tooltip="Inspiração (Livro Básico p. ${k === "shape" ? 149 : k === "magic" ? 150 : 151})"><i class="mmfu-ic mmfu-ic-d20"></i></button>` : "";
+      const eye = gm ? `<button type="button" class="mf-mini${s.hidden[k] ? " is-warn" : ""}" data-act="hide" data-key="${k}" data-tooltip="${s.hidden[k] ? "Escondido dos jogadores" : "Visível para os jogadores"}"><i class="mmfu-ic ${s.hidden[k] ? "mmfu-ic-eye-off" : "mmfu-ic-eye"}"></i></button>` : "";
       const body = gm
-        ? `<textarea data-field="${k}" rows="${k === "shape" ? 3 : 6}">${h(s.fields[k])}</textarea>`
+        ? `<textarea data-field="${k}" aria-label="${h(label)}" rows="${k === "shape" ? 3 : 6}">${h(s.fields[k])}</textarea>`
         : `<div class="ws-text">${s.fields[k] ? h(s.fields[k]).replace(/\n/g, "<br>") : "<em>Nada escrito ainda.</em>"}</div>`;
       return `<section class="ws-field${s.hidden[k] ? " is-hidden" : ""}"><header><span>${h(label)}</span>${roll}${eye}</header>${body}</section>`;
     };
     const nations = s.nations.filter(n => gm || !n.hidden).map(n => {
       if ( !gm ) {
-        return `<article class="ws-nation" style="--nc:${n.color}"><header><b>${h(n.name || "Sem nome")}</b>${n.kind ? `<span>${h(n.kind)}</span>` : ""}</header>`
+        return `<article class="ws-nation" style="--nc:${n.color}"><header><i class="ws-swatch"></i><b>${h(n.name || "Sem nome")}</b>${n.kind ? `<span>${h(n.kind)}</span>` : ""}</header>`
           + `<div class="ws-text">${h(n.text).replace(/\n/g, "<br>")}</div></article>`;
       }
       const kinds = ["", ...NATIONS].map(k => `<option value="${h(k)}"${k === n.kind ? " selected" : ""}>${h(k || "Tipo...")}</option>`).join("");
       return `<article class="ws-nation${n.hidden ? " is-hidden" : ""}" style="--nc:${n.color}" data-id="${n.id}">`
-        + `<header><input type="color" data-nation="color" value="${n.color}"><input type="text" data-nation="name" value="${h(n.name)}" placeholder="Nome do reino ou nação">`
-        + `<button type="button" class="mf-mini" data-act="nation-name" data-tooltip="Sortear nome"><i class="fa-solid fa-dice"></i></button>`
-        + `<select data-nation="kind">${kinds}</select>`
-        + `<button type="button" class="mf-mini${n.hidden ? " is-warn" : ""}" data-act="nation-hide" data-tooltip="${n.hidden ? "Escondido dos jogadores" : "Visível para os jogadores"}"><i class="fa-solid ${n.hidden ? "fa-eye-slash" : "fa-eye"}"></i></button>`
-        + `<button type="button" class="mf-mini mf-danger" data-act="nation-del" data-tooltip="Excluir"><i class="fa-solid fa-trash"></i></button></header>`
-        + `<textarea data-nation="text" rows="3" placeholder="Costumes, crenças, indústrias, habitantes, criaturas, relações...">${h(n.text)}</textarea></article>`;
+        + `<header><input type="color" aria-label="Cor do reino" data-nation="color" value="${n.color}"><input type="text" data-nation="name" aria-label="Nome do reino ou nação" value="${h(n.name)}" placeholder="Nome do reino ou nação">`
+        + `<button type="button" class="mf-mini" data-act="nation-name" data-tooltip="Sortear nome"><i class="mmfu-ic mmfu-ic-dice"></i></button>`
+        + `<select data-nation="kind" aria-label="Tipo do reino">${kinds}</select>`
+        + `<button type="button" class="mf-mini${n.hidden ? " is-warn" : ""}" data-act="nation-hide" data-tooltip="${n.hidden ? "Escondido dos jogadores" : "Visível para os jogadores"}"><i class="mmfu-ic ${n.hidden ? "mmfu-ic-eye-off" : "mmfu-ic-eye"}"></i></button>`
+        + `<button type="button" class="mf-mini mf-danger" data-act="nation-del" data-tooltip="Excluir"><i class="mmfu-ic mmfu-ic-trash"></i></button></header>`
+        + `<textarea data-nation="text" aria-label="Descrição do reino" rows="3" placeholder="Costumes, crenças, indústrias, habitantes, criaturas, relações...">${h(n.text)}</textarea></article>`;
     }).join("");
     this.root.innerHTML = `
       <div class="ws-cols">
@@ -138,9 +130,10 @@ export class WorldSheetApp extends ApplicationV2 {
         <div class="ws-col">
           <h2 class="ws-band">Países, reinos e nações conhecidos</h2>
           ${nations || `<p class="mf-hint">${gm ? "Livro Básico p. 149: cada pessoa à mesa contribui com ao menos um reino ou nação." : "Nenhum reino conhecido ainda."}</p>`}
-          ${gm ? `<div class="mf-actions"><button type="button" data-act="nation-add"><i class="fa-solid fa-plus"></i> Novo reino ou nação</button><button type="button" data-act="nation-roll"><i class="fa-solid fa-dice-d6"></i> Sortear tipo (d8)</button></div>` : ""}
+          ${gm ? `<div class="mf-actions"><button type="button" data-act="nation-add"><i class="mmfu-ic mmfu-ic-plus"></i> Novo reino ou nação</button><button type="button" data-act="nation-roll"><i class="mmfu-ic mmfu-ic-dice"></i> Sortear tipo (d8)</button></div>` : ""}
         </div>
       </div>`;
+    labelButtons(this.root);
   }
 
   save() {
@@ -211,7 +204,6 @@ export class WorldSheetApp extends ApplicationV2 {
     this.save();
   }
 
-  /** The world's name lives in the map header, so the open map window (if any) applies it. */
   async setWorldName(name) {
     const { MapApp } = await import("./map-app.mjs");
     const app = MapApp.instance;
